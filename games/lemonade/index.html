@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lemonade Stand</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fff9e8;--card:#fff;--fg:#2b2a26;--muted:#6f6a5c;--line:#eadfbd;--lemon:#ffd43b;--juice:#ffd43b;--peel:#e8a400;--rim:#3d8f8a;--glass:#e4f6f5;--straw:#e5484d;--lemon-ink:#4a3b00;--teal:#0b7a75;--bad:#c0392b;--good:#1e7d3c;--rival:#8e44ad;--display:ui-rounded,system-ui,sans-serif;--body:system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17160f;--card:#23211a;--fg:#f3efe2;--muted:#b3ac9a;--line:#413c2c;--teal:#4cc9c0;--bad:#ff8a7a;--good:#6fd68c;--rival:#c98be3;--glass:#2f4443;--rim:#8fd6d0}}
+:root[data-theme=dark]{--bg:#17160f;--card:#23211a;--fg:#f3efe2;--muted:#b3ac9a;--line:#413c2c;--teal:#4cc9c0;--bad:#ff8a7a;--good:#6fd68c;--rival:#c98be3;--glass:#2f4443;--rim:#8fd6d0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--body)}
+main{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0 0 8px}h1{font-size:30px}h2{font-size:20px}h3{font-size:18px}p{margin:6px 0}
+.card,.viz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.note{color:var(--muted);font-size:14px}
+.pill{display:inline-block;background:var(--lemon);color:var(--lemon-ink);border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px}
+.btn{font:800 16px var(--body);background:var(--lemon);color:var(--lemon-ink);border:2px solid var(--lemon);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;margin:4px 4px 0 0}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}.btn.sm{font-size:14px;padding:6px 10px;min-height:38px}
+.btn:disabled{opacity:.45;cursor:default}.btn.wide{width:100%}
+.btn.ok{border-color:var(--good);background:transparent;color:var(--good)}.btn.no{border-color:var(--bad);background:transparent;color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;font-size:12px;color:var(--muted)}.stat b{display:block;font:600 18px var(--display);color:var(--fg)}
+.risk{border:2px solid var(--bad)}.deal{border:2px solid var(--rival)}.news{border-left:6px solid var(--rival)}
+.ctl{display:block;font-weight:700;margin:8px 0}input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.tblwrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:right}th:first-child,td:first-child{text-align:left}
+.math div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.math .tot{border-top:2px solid var(--fg);font-weight:800}
+.cups{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.cup{width:26px;height:36px;flex:none}.cup.mini{width:18px;height:25px}svg.big{width:110px;height:150px;margin:0 auto}svg.logo{width:26px;height:36px;margin:0}
+.surprise{border:3px dashed var(--straw)}.deals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.deals>div{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:14px}
+.temp{font:600 28px var(--display);margin:0}
+.brand{display:flex;align-items:center;gap:8px;font:600 20px var(--display);margin-bottom:8px}.hero{text-align:center}
+.card,.viz{box-shadow:0 1px 2px rgba(74,59,0,.05),0 6px 18px rgba(74,59,0,.06);border-radius:18px;padding:18px}
+.card.news{border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(255,212,59,.12),transparent 70%),var(--card)}
+.card.deal,.card.risk,.card.surprise{border:1px solid var(--line)}
+.card.risk{background:linear-gradient(180deg,rgba(192,57,43,.07),transparent 60%),var(--card)}
+.card.deal,.card.surprise{background:linear-gradient(180deg,rgba(11,122,117,.08),transparent 60%),var(--card)}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font:11px var(--body)}
+.good{color:var(--good);font-weight:800}.bad{color:var(--bad);font-weight:800}
+.world{border-radius:20px;overflow:hidden;border:1px solid var(--line);touch-action:manipulation}.world svg{cursor:pointer}.world .lbl{font:700 11px var(--body);fill:#3a2f1a;paint-order:stroke;stroke:#fff8e6;stroke-width:3px}.world .ex{font:800 17px var(--body);fill:#c0392b}.world .mk{font-size:16px}.world .win{fill:#ffe9a0}.npc{cursor:pointer;outline:none}.npc:focus-visible rect{stroke:#0b7a75;stroke-width:3}
+.bob{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
+.heroes{display:flex;gap:8px;margin-top:8px}button.hero{flex:1;background:transparent;border:2px solid var(--line);border-radius:14px;padding:6px;cursor:pointer}button.hero.on{border-color:var(--teal)}button.hero svg{height:64px}
+.say{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:17px}
+.dots{display:flex;gap:6px;margin:4px 0 10px}.dots i{width:26px;height:8px;border-radius:9px;background:var(--line)}.dots .c{background:var(--lemon)}.dots .y{background:var(--good)}.dots .n{background:var(--bad)}
+.pans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pans .btn{margin:0}
+.brand.out{justify-content:space-between}.brand.out .btn{margin:0;flex:none}.st{color:var(--peel);font-style:normal;letter-spacing:1px}
+.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gtile{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 4px;cursor:pointer;text-align:center}.gtile span{display:block;font-size:28px;line-height:1.3}.gtile b{display:block;font-size:14px;line-height:1.2}.gtile small{display:block;color:var(--muted);font-size:12px}
+.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}.arena{touch-action:none;user-select:none;-webkit-user-select:none}.hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.endst{font-size:44px;text-align:center;color:var(--peel);letter-spacing:4px}
+.coins{display:flex;gap:8px;justify-content:center;margin:10px 0}.coin{width:66px;height:66px;border-radius:50%;border:4px solid #a88620;background:#f3d36b;color:#3a2f0a;font:800 18px var(--body);cursor:pointer}.coin.c10{border-radius:10px;width:84px;background:#f2b6a6;border-color:#b0604a}.coin.c5{border-radius:10px;background:#cfd6d2;border-color:#7f8d86}.coin:disabled{opacity:.5}.bigm{font:600 28px var(--display)}
+.dice{display:flex;gap:6px;justify-content:center;margin:8px 0}.dice i{font-style:normal;font-weight:800;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:#fff;color:#222;border:2px solid #bbb}.dice i.red{background:#d33a2c;color:#fff;border-color:#8f2117}
+.treats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.treat{font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px;cursor:pointer}.treat span{font-size:28px;display:block}.treat b,.treat small{display:block}.treat small{font-size:14px}.treat em{font-size:12px;color:var(--bad);font-weight:800}.treat.ad{border-color:var(--lemon)}.treat[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.opt{text-align:left;font-weight:700}.opt:disabled{opacity:.75}
+.num{display:flex;gap:6px;align-items:center;margin:8px 0}.num .btn{margin:0;padding:10px 0;flex:1 1 44px;min-width:0}.num input{flex:1.6 1 70px;min-width:0;width:70px;font:800 20px var(--body);text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-height:44px}
+.cpsheet{position:fixed;left:0;right:0;bottom:0;z-index:9;pointer-events:none;padding:0 max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.cpin{pointer-events:auto;max-width:540px;margin:0 auto;max-height:52vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.cptop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.cpopen main{padding-bottom:56vh}
+.hl{outline:3px solid var(--teal);outline-offset:3px;animation:pulse 1s 3}
+@keyframes pulse{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var START=60,GOAL=600,DAYS=10,MAXCUPS=100,CATN=15,CATP=5;
+var W={hot:{n:'Hot ☀️',base:36,ref:8},sunny:{n:'Sunny 🌤️',base:26,ref:7},cloudy:{n:'Cloudy ☁️',base:17,ref:6},rainy:{n:'Rainy 🌧️',base:6,ref:5}};
+var WK=['hot','sunny','cloudy','rainy'];
+var TEMP={hot:[28,34],sunny:[22,27],cloudy:[16,21],rainy:[10,15]};
+function temp(k){return rnd(TEMP[k][0],TEMP[k][1])}
+function deg(n){return n==null?'':n+' °C'}
+var EV={
+fair:{t:'School fair today!',fee:15,d:'Pay €15 for a spot: twice as many customers today.'},
+flash:{t:'Flash sale at the shop',fee:6,d:'Pay €6 for a coupon: every cup costs €2 less today.'},
+catering:{t:'A party order',fee:0,d:'A neighbour wants '+CATN+' cups at €'+CATP+' each. Say yes and make enough!'},
+surplus:{t:'Extra lemons at the farm',fee:4,d:'Pay €4 to collect them: every cup costs €1 less today.'},
+ticket:{t:'Lottery ticket',fee:5,d:'€5 a ticket. 1 chance in 10 to win €30.'},
+frost:{t:'❄️ Frost hits the lemon farms',fee:10,risk:1,d:'Every cup costs €2 more today. A backup farmer (€10) keeps it to only €1 more.'},
+late:{t:'🚚 The lemon truck is stuck',fee:12,risk:1,d:'You can make only 25 cups today. An express courier (€12) removes the limit.'}};
+var CARDS=[
+{id:'bulk',n:'Bulk discount',cost:[60,100],d:['€1 off each cup when you make 20 or more','another €1 off when you make 50 or more']},
+{id:'cooler',n:'Cooler',cost:[50,70,90],d:['keeps 15 unsold cups for tomorrow','keeps 30 cups','keeps 45 cups']},
+{id:'sign',n:'Painted sign',cost:[60],d:['15% more customers']},
+{id:'app',n:'Weather app',cost:[40],d:['the forecast is always right']},
+{id:'supplier',n:'Supplier deal',cost:[30],d:['no lemon shortages, frost or late trucks']}];
+var LOANS=[{amt:40,fee:1},{amt:80,fee:3},{amt:120,fee:6}];
+var LESSONS={
+room:['Leave room for error','Plans go wrong. Keeping some spare money means one bad day cannot stop you.'],
+luck:['Luck and risk are real','A good choice can end badly, and a risky one can end well. Judge the choice, not only the result.'],
+compound:['Small money grows','Savings earn interest, then the interest earns interest. Time does the work.'],
+save:['Save before you need it','Savings give you choices when a surprise arrives.'],
+enough:['Know what is enough','Making ever more cups to chase one more euro can lose you many euros.'],
+innov:['Invent or fall behind','Rivals keep improving. A stand that never changes slowly loses its customers, and failed tries are how new ideas are learned.']};
+var S,cp={},lastScreen='';
+function app(){cpReset();return document.getElementById('app')}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[rnd(0,a.length-1)]}
+function money(n){return (n<0?'−':'')+'€'+Math.abs(Math.round(n))}
+function signed(n){return (n>0?'+':'')+money(n)}
+function $(s){return document.querySelector(s)}
+function on(s,f){document.querySelectorAll(s).forEach(function(e){e.onclick=function(){f(e)}})}
+function evYes(id){var e=S.today.ev;return !!e&&e.id===id&&e.state==='yes'}
+function ni(){return S.launch.length+(S.recipe?1:0)}
+function rivCount(){return S.rivInn.filter(function(d){return d<=S.day}).length}
+function innovMult(){var m=1;S.launch.forEach(function(d){m*=S.day-d<3?1.2:1.1});var g=rivCount()-ni();if(g>0)m*=1-0.15*g;return m}
+function dmult(){return (S.today.rival?0.7:1)*(S.own.sign?1.15:1)*(evYes('fair')?2:1)*innovMult()}
+function discount(c){return (S.own.bulk>=1&&c>=20?1:0)+(S.own.bulk>=2&&c>=50?1:0)}
+function ecpc(c){var e=S.today.ev,risk=e&&e.id==='frost'?(e.state==='yes'?1:2):0;return Math.max(1,S.baseCpc+(S.today.spike?1:0)+risk-discount(c)-(evYes('flash')?2:0)-(evYes('surplus')?1:0))}
+function cupCap(){var e=S.today.ev;return e&&e.id==='late'&&e.state!=='yes'?25:MAXCUPS}
+function maxAfford(){for(var c=cupCap();c>0;c--)if(c*ecpc(c)<=S.cash)return c;return 0}
+function canMake(c){while(c>0&&c*ecpc(c)>S.cash)c--;return c}
+function demandAt(wk,price,noise){var w=W[wk];return Math.round(w.base*Math.max(0,2-price/w.ref)*dmult()*(noise||1))}
+function expProfit(wk,cups,price){var t=0,i,n=13,cat=evYes('catering'),av=S.stock+cups;for(i=0;i<n;i++){var c=cat?Math.min(CATN,av):0;t+=c*CATP+Math.min(demandAt(wk,price,0.85+0.3*(i+0.5)/n),av-c)*price}return Math.round(t/n-cups*ecpc(cups))}
+function chanceSellAll(wk,cups,price){var k=0,i,n=60,av=S.stock+cups,c=evYes('catering')?Math.min(CATN,av):0;for(i=0;i<n;i++)if(demandAt(wk,price,0.85+0.3*(i+0.5)/n)>=av-c)k++;return k/n}
+var SAVE='lemonade-save-1';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(x){}}
+function saved(){try{var d=JSON.parse(localStorage.getItem(SAVE));return d&&d.think&&d.phase!=='final'?d:null}catch(x){return null}}
+function resume(d){S=d;if(S.phase==='town'||S.phase==='quiz')quiz(S.last);else if(S.phase==='result')result(S.last);else morning()}
+function net(){return S.cash+S.jar.bal-S.loan.owed}
+
+function newState(){var d=[6,7,8,9].sort(function(){return Math.random()-0.5}).slice(0,3).sort(function(a,b){return a-b});
+return {day:1,cash:START,stock:0,baseCpc:3,own:{bulk:0,cooler:0,sign:0,app:0,supplier:0},hist:[],last:null,quiz:{right:0,total:0},asked:{},
+rivals:[{n:'Penny',s:'low price',k:0.85,cash:START},{n:'Max',s:'premium',k:1.25,cash:START},{n:'Sam',s:'careful',k:1,cash:START}],
+loan:{used:false,owed:0,fee:0},jar:{bal:0,earned:0},tickets:0,cups:10,price:6,pred:null,cp:{},cpDay:{},lab:null,fails:{flavor:0,recipe:0},launch:[],recipe:false,rivInn:d,think:{},bulkDays:[pick([3,4]),pick([7,9])],phase:'morning'}}
+function start(){S=newState();newDay();morning()}
+
+var PROJ={flavor:{n:'New flavour',days:2,p:0.75,d:'20% more customers for 3 days, then 10% for good (rivals copy ideas).'},recipe:{n:'Smarter recipe',days:2,p:0.8,d:'Every cup costs €1 less, for good.'}};
+function projCost(id){return id==='flavor'?20+10*S.launch.length:40}
+function projChance(id){return Math.min(0.97,PROJ[id].p+0.15*S.fails[id])}
+function startProj(id){var c=projCost(id);if(S.day<6||S.lab||S.cash<c||(id==='recipe'&&S.recipe)||(id==='flavor'&&S.launch.length>=3))return;S.cash-=c;S.led.up+=c;S.lab={id:id,left:PROJ[id].days};morning(true)}
+function resolveLab(news){if(!S.lab)return;if(--S.lab.left>0)return;var id=S.lab.id;
+if(Math.random()<projChance(id)){S.fails[id]=0;if(id==='flavor'){S.launch.push(S.day);news.push('💡 Your new flavour is ready! Customers are curious.')}else{S.recipe=true;S.baseCpc-=1;news.push('💡 Your smarter recipe works! Every cup now costs €1 less.')}}
+else{S.fails[id]++;news.push('🔧 Your '+PROJ[id].n.toLowerCase()+' did not work this time. Failing is part of inventing: the next try has a better chance.')}
+S.lab=null}
+var RIVNEWS=['Penny launched pink lemonade!','Max started selling lemonade ice pops!','Sam built a self-serve straw bar!'];
+function newDay(){var news=[];resolveLab(news);
+S.rivInn.forEach(function(d,i){if(d===S.day)news.push('📣 '+RIVNEWS[i])});
+var w=pick(['hot','hot','sunny','sunny','sunny','cloudy','cloudy','rainy']);if(S.day===1)w='sunny';var fw=(S.day===1||S.own.app||Math.random()>0.25)?w:pick(WK.filter(function(k){return k!==w}));
+var tw=temp(w),tf=fw===w?(S.own.app?tw:Math.max(TEMP[w][0],Math.min(TEMP[w][1],tw+rnd(-2,2)))):temp(fw);var spike=!S.own.supplier&&S.day>5&&Math.random()<0.15,ev=null;
+if(S.day===5&&S.own.supplier)news.push('🤝 Your supplier deal protects you: no supply risk today.');if(S.day===5&&!S.own.supplier)ev={id:pick(['frost','late']),state:'offer'};else if(S.day>3&&Math.random()<0.55){var ids=['fair','flash','catering','surplus','ticket','frost','late','frost','late'].filter(function(i){if((i==='frost'||i==='late')&&S.own.supplier)return false;if((i==='frost'||i==='late')&&S.day<5)return false;return !(i==='frost'&&spike)});ev={id:pick(ids),state:'offer'}}
+S.today={w:w,fw:fw,temp:tw,ftemp:tf,spike:spike,rival:S.day===8||(S.day>8&&Math.random()<0.2),order:[0,1,2].sort(function(){return Math.random()-0.5}),ev:ev,news:news};
+S.led={open:S.cash,up:0,fee:0,borrow:0,repay:0,jarIn:0,jarOut:0,gift:0,big:0};S.phase='morning';
+if(S.day===9){S.baseCpc+=1;news.push('🍋 Lemons got dearer: every cup costs €1 more from now on.')}
+newBig();
+if(S.cash<3&&S.stock===0&&S.jar.bal===0){S.cash+=12;S.led.gift=12;news.push('👵 Grandma gives you €12 to start again. Spare money would have helped here.')}}
+
+function topbar(){return '<div class="brand">'+cupSVG('sold','logo')+'<b>Lemonade Stand</b></div><div class="stats"><div class="stat">Day<b>'+S.day+'/'+DAYS+'</b></div><div class="stat">Cash<b>'+money(S.cash)+'</b></div><div class="stat">Piggy<b>'+money(S.jar.bal)+'</b></div><div class="stat">Goal '+money(GOAL)+'<b>'+money(net())+'</b></div></div>'}
+function eventHtml(){var e=S.today.ev;if(!e)return '';var c=EV[e.id],h='<div class="card '+(c.risk?'risk':'deal')+'" data-cp="ev-'+e.id+'"><span class="pill">'+(c.risk?'Supply risk card':'Event card')+'</span><h2>'+c.t+'</h2><p>'+c.d+'</p>';
+if(e.state==='offer')h+='<button class="btn" id="evY" '+(S.cash<c.fee?'disabled':'')+'>'+(c.risk?'Protect my stand':'Yes')+(c.fee?' ('+money(c.fee)+')':'')+'</button><button class="btn ghost" id="evN">'+(c.risk?'Take the risk':'No thanks')+'</button>';
+else h+='<p class="'+(e.state==='yes'?'good':'note')+'">'+(e.state==='yes'?(c.risk?'Protected: you paid for a backup.':'You said yes.'):(c.risk?'No backup: the problem hits you today.':'You skipped it.'))+'</p>';
+return h+'</div>'}
+function shopHtml(){return '<div class="card"><h2>Shop: upgrades</h2>'+CARDS.map(function(u){var l=S.own[u.id],max=l>=u.cost.length;return '<p><b>'+u.n+'</b>'+(l?' <span class="pill">level '+l+'</span>':'')+'<br><span class="note">'+(max?'You have it all. '+u.d[l-1]:u.d[l])+'</span><br>'+(max?'':'<button class="btn sm buy" data-id="'+u.id+'" '+(S.cash<u.cost[l]?'disabled':'')+'>Buy for '+money(u.cost[l])+'</button>')+'</p>'}).join('')+'</div>'}
+function labHtml(){var m=Math.round((innovMult()-1)*100),h='<div class="card" data-cp="lab"><h2>💡 Innovation Lab</h2><p class="note">Winning stands keep inventing. Rivals do not wait.</p><p>Your inventions: <b>'+ni()+'</b> · Rival inventions: <b>'+rivCount()+'</b><br>Effect on your customers today: <b class="'+(m<0?'bad':'good')+'">'+(m>0?'+':'')+m+'%</b></p>';
+if(S.lab)return h+'<p class="pill">Working on: '+PROJ[S.lab.id].n+' · '+S.lab.left+' day(s) left</p></div>';
+return h+['flavor','recipe'].map(function(id){var p=PROJ[id],done=id==='flavor'?S.launch.length>=3:S.recipe;return '<p><b>'+p.n+'</b><br><span class="note">'+p.d+'</span><br>'+(done?'<span class="good">Done</span>':'<button class="btn sm proj" data-id="'+id+'" '+(S.cash<projCost(id)?'disabled':'')+'>Invent for '+money(projCost(id))+' · '+p.days+' days · '+Math.round(projChance(id)*100)+'% chance</button>')+'</p>'}).join('')+'</div>'}
+function loanHtml(){var L=S.loan;if(L.owed)return '<div class="card"><h2>Bank loan</h2><p>You owe <b>'+money(L.owed)+'</b> and pay '+money(L.fee)+' every day.</p><button class="btn sm" id="repay" '+(S.cash<L.owed?'disabled':'')+'>Pay it all back</button></div>';
+if(L.used)return '';return '<div class="card" data-cp="loan"><h2>Bank loan (one time only)</h2><p class="note">A loan is not free money: you pay it back, plus a fee every day.</p>'+LOANS.map(function(l,i){return '<button class="btn ghost sm loan" data-i="'+i+'">Borrow '+money(l.amt)+' · '+money(l.fee)+'/day</button>'}).join('')+'</div>'}
+function jarHtml(){return '<div class="card" data-cp="jar"><h2>Piggy bank</h2><p>Saved: <b>'+money(S.jar.bal)+'</b>. It earns 5% each day (whole euros only). Earned so far: '+money(S.jar.earned)+'.</p><button class="btn sm ghost" id="jIn" '+(S.cash<10?'disabled':'')+'>Save €10</button><button class="btn sm ghost" id="jOut" '+(S.jar.bal?'':'disabled')+'>Take €10 out</button></div>'}
+function booksHtml(){return '<div class="card" data-cp="books"><h2>Your books</h2><p>Cups in the cooler: <b>'+S.stock+'</b> · Cash in hand: <b>'+money(S.cash)+'</b></p>'+(S.hist.length?'<div class="tblwrap"><table><tr><th>Day</th><th>°C</th><th>Made</th><th>Sold</th><th>Wasted</th><th>Kept</th><th>Profit</th><th>Cash</th></tr>'+S.hist.map(function(r){return '<tr><td>'+r.day+'</td><td>'+(r.temp==null?'–':r.temp)+'</td><td>'+r.cups+'</td><td>'+r.sold+'</td><td>'+r.wasted+'</td><td>'+r.carry+'</td><td>'+money(r.profit)+'</td><td>'+money(r.cash)+'</td></tr>'}).join('')+'</table></div>':'<p class="note">Your table fills up after day 1.</p>')+'</div>'}
+function planCups(){var h='',i;for(i=0;i<S.stock;i++)h+=cupSVG('carry','cup mini');for(i=0;i<S.cups;i++)h+=cupSVG('sold','cup mini');return h}
+function planText(){var c=S.cups,p=S.price;return 'Each cup costs <b>'+money(ecpc(c))+'</b>. Making '+c+' costs <b>'+money(c*ecpc(c))+'</b>. You earn '+money(p-ecpc(c))+' on each new cup you sell.'}
+function openBlock(){return S.think[S.day]==null?'Answer the “Think first” question to open':S.today.big&&!S.today.big.choice?'Decide on the surprise card to open':''}
+function morning(keep){var y=window.scrollY,t=S.today,mx=maxAfford();S.cups=canMake(Math.max(0,Math.min(S.cups,mx)));
+app().innerHTML=topbar()+(S.day===DAYS?'<div class="card news"><b>Last day!</b> Unsold cups are worth nothing after today.</div>':'')+
+t.news.map(function(n){return '<div class="card news"><b>'+n+'</b></div>'}).join('')+
+'<div class="card"><h2>Forecast: '+W[t.fw].n+'</h2><p class="temp">🌡️ '+deg(t.ftemp)+'</p><p class="note">'+(S.own.app?'Your weather app is always right.':S.day===1?'Today the forecast is right.':'The forecast is wrong about 1 day in 4.')+'</p>'+(t.spike?'<p class="bad">🍋 Lemon shortage: cups cost €1 more today.</p>':'')+(t.rival?'<p class="bad">A new stand opened on your street: fewer customers today.</p>':'')+'</div>'+
+thinkHtml()+bigHtml()+eventHtml()+(S.day>=3?shopHtml():'')+(S.day>=6?labHtml():'')+(S.day>=7?loanHtml():'')+(S.day>=4?jarHtml():'')+(S.day>=2?booksHtml():'')+
+'<div class="card" data-cp="plan"><h2>Plan your day</h2><label class="ctl">Cups to make: <span id="cv">'+S.cups+'</span><input type="range" id="cups" min="0" max="'+mx+'" value="'+S.cups+'"></label><label class="ctl">Price per cup: €<span id="pv">'+S.price+'</span><input type="range" id="price" min="1" max="12" value="'+S.price+'"></label><div class="cups" id="pcups">'+planCups()+'</div><p id="plan">'+planText()+'</p>'+(rent()?'<p class="bad">Rent today: '+money(rent())+'</p>':'')+'<button class="btn wide" id="open" '+(openBlock()?'disabled':'')+'>'+(openBlock()||'Open the stand')+'</button></div>';
+['cups','price'].forEach(function(k){$('#'+k).oninput=function(){S[k]=+this.value;if(k==='cups'&&canMake(S.cups)!==S.cups){S.cups=canMake(S.cups);this.value=S.cups}$('#'+(k==='cups'?'cv':'pv')).textContent=this.value;$('#plan').innerHTML=planText();$('#pcups').innerHTML=planCups()}});
+on('.buy',function(b){var u=CARDS.filter(function(c){return c.id===b.dataset.id})[0],c=u.cost[S.own[u.id]];if(S.cash<c)return;S.cash-=c;S.led.up+=c;S.own[u.id]++;if(u.id==='app'){S.today.fw=S.today.w;S.today.ftemp=S.today.temp}if(u.id==='supplier'){S.today.spike=false;if(S.today.ev&&EV[S.today.ev.id].risk&&S.today.ev.state!=='yes')S.today.ev=null}morning(true)});
+on('.proj',function(b){startProj(b.dataset.id)});
+on('#evY',function(){var e=S.today.ev,f=EV[e.id].fee;if(S.cash<f)return;S.cash-=f;S.led.fee+=f;e.state='yes';morning(true)});
+on('#evN',function(){S.today.ev.state='no';morning(true)});
+on('.loan',function(b){var l=LOANS[b.dataset.i];S.loan={used:true,owed:l.amt,fee:l.fee};S.cash+=l.amt;S.led.borrow+=l.amt;morning(true)});
+on('#repay',function(){var o=S.loan.owed;if(S.cash<o)return;S.cash-=o;S.led.repay+=o;S.loan.owed=0;morning(true)});
+on('#jIn',function(){if(S.cash<10)return;S.cash-=10;S.jar.bal+=10;S.led.jarIn+=10;morning(true)});
+on('#jOut',function(){var a=Math.min(10,S.jar.bal);S.jar.bal-=a;S.cash+=a;S.led.jarOut+=a;morning(true)});
+on('#open',challenge);on('.big',function(e){chooseBig(e.dataset.c)});on('.think',function(b){S.think[S.day]=+b.dataset.i;morning(true)});
+window.scrollTo(0,keep?y:0);save();armCP()}
+function challenge(){var cups=S.cups,p=S.price,av=cups+S.stock;
+app().innerHTML=topbar()+'<div class="card"><h2>Stop and think 🎲</h2><p>You have <b>'+av+'</b> cups to sell at <b>'+money(p)+'</b>. The forecast says '+W[S.today.fw].n+', '+deg(S.today.ftemp)+'.</p><p><b>How likely is it that you sell every cup?</b></p><button class="btn ghost wide pr" data-v="2">Very likely (7 or more out of 10)</button><button class="btn ghost wide pr" data-v="1">Maybe (3 to 6 out of 10)</button><button class="btn ghost wide pr" data-v="0">Unlikely (less than 3 out of 10)</button><button class="btn sm ghost" id="back">← Change my plan</button></div>';
+on('.pr',function(b){S.pred=+b.dataset.v;runDay()});on('#back',function(){morning()});window.scrollTo(0,0)}
+
+function rivalPlay(t){return S.rivals.map(function(rv,i){var wf=W[t.fw],w=W[t.w],rp=Math.max(4,Math.round(wf.ref*rv.k)),rc=Math.max(0,Math.min(Math.round(wf.base*Math.max(0,2-rp/wf.ref)*(i===2?0.9:1.05)),Math.floor(rv.cash/3))),rd=Math.round(w.base*Math.max(0,2-rp/w.ref)*(0.85+Math.random()*0.3)*(S.day>=S.rivInn[i]?1.1:1)),sold=Math.min(rc,rd),pr=sold*rp-rc*3;rv.cash+=pr;return {n:rv.n,s:rv.s,price:rp,cups:rc,sold:sold,profit:pr,cash:rv.cash}})}
+function runDay(){var t=S.today,cups=canMake(Math.min(S.cups,maxAfford())),price=S.price,cpc=ecpc(cups),cost=cups*cpc,e=t.ev,L=S.led;
+var chance=chanceSellAll(t.w,cups,price),expected=expProfit(t.w,cups,price)+(t.big&&t.big.choice&&t.big.choice!=='no'?bigSums(t.big.n,t.big.cost,t.big.safe,t.big.price,t.big.p)[t.big.choice==='safe'?'safe':'avg']:0)-rent()-L.fee-S.loan.fee*(S.loan.owed?1:0);
+var pl=[];for(var p=1;p<=12;p++)pl.push(expProfit(t.w,cups,p));
+S.cash-=cost;var stockBefore=S.stock,av=stockBefore+cups,cater=evYes('catering')?Math.min(CATN,av):0;
+var demand=demandAt(t.w,price,0.85+Math.random()*0.3),reg=Math.min(demand,av-cater),sold=cater+reg,left=av-sold,carry=Math.min(left,S.own.cooler*15),wasted=left-carry,rev=reg*price+cater*CATP;
+S.cash+=rev;var big=settleBig(),bigNet=big?big.rev-big.cost:0;if(big)S.cash+=big.rev;var prize=0;if(evYes('ticket')){S.tickets++;if(Math.random()<0.1){prize=30;S.cash+=30}}
+var loanFee=0;if(S.loan.owed){loanFee=S.loan.fee;if(S.cash>=loanFee)S.cash-=loanFee;else S.loan.owed+=loanFee}
+var rentPaid=Math.min(rent(),Math.max(0,S.cash));S.cash-=rentPaid;
+var paidFee=S.loan.owed&&S.cash<0?0:loanFee;
+var jarInt=Math.floor(S.jar.bal*0.05);S.jar.bal+=jarInt;S.jar.earned+=jarInt;S.stock=carry;
+var r={day:S.day,actual:t.w,forecast:t.fw,temp:t.temp,ftemp:t.ftemp,cups:cups,cpc:cpc,cost:cost,price:price,demand:demand,sold:sold,regSold:reg,cater:cater,lost:demand-reg,wasted:wasted,carry:carry,stockBefore:stockBefore,rev:rev,prize:prize,loanFee:loanFee,big:big,rent:rentPaid,jarInt:jarInt,jarBal:S.jar.bal,cash:S.cash,
+led:JSON.parse(JSON.stringify(L)),feeFromCash:0,profit:rev+prize+bigNet-cost-L.fee-paidFee-rentPaid,expected:expected,chance:chance,pred:S.pred,pl:pl,evId:e&&e.state==='yes'?e.id:null,risk:e&&EV[e.id].risk?e.id:null,hedged:!!(e&&e.state==='yes'),rivals:rivalPlay(t)};
+r.feeFromCash=r.cash-(L.open+L.gift-L.up-L.fee+L.borrow-L.repay-L.jarIn+L.jarOut-cost+rev+prize-rentPaid-L.big+(big?big.rev:0));
+r.luck=r.profit-r.expected;r.waste=wasted*cpc;r.missed=r.lost*Math.max(0,price-cpc);
+r.lesson=big&&big.choice==='risk'?'luck':wasted>8?'enough':r.risk?(r.hedged?'room':'luck'):Math.abs(r.luck)>25?'luck':jarInt>0?'compound':rivCount()>ni()?'innov':S.cash<15?'room':'save';
+S.hist.push(r);S.last=r;S.phase='result';result(r)}
+
+function chart(){var h=S.hist,m=1;h.forEach(function(r){m=Math.max(m,r.rev,r.cost)});var g=300/DAYS,s='<svg viewBox="0 0 320 130" role="img" aria-label="Money in and money spent per day">';h.forEach(function(r,i){var x=10+i*g,a=r.rev/m*95,b=r.cost/m*95;s+='<rect x="'+x+'" y="'+(110-a)+'" width="'+g*0.38+'" height="'+a+'" fill="var(--teal)"/><rect x="'+(x+g*0.4)+'" y="'+(110-b)+'" width="'+g*0.38+'" height="'+b+'" fill="var(--bad)"/><text x="'+x+'" y="123">D'+r.day+'</text>'});return s+'<text x="10" y="11">top: '+money(m)+'</text></svg><p class="note"><span style="color:var(--teal)">■</span> money in <span style="color:var(--bad)">■</span> cup costs</p>'}
+function cupSVG(k,cls){var body='M5 11H27L23.5 39Q23.3 41 21 41H11Q8.7 41 8.5 39Z',o='<svg class="'+(cls||'cup')+'" viewBox="0 0 32 44" aria-hidden="true">';
+if(k==='lost')return o+'<path d="'+body+'" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+if(k==='waste')return o+'<path d="'+body+'" fill="var(--glass)" stroke="var(--bad)" stroke-width="2"/><path d="M10 34H22L21.500 39H10.500Z" fill="var(--muted)"/><path d="M10 17L22 31M22 17L10 31" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/></svg>';
+return o+'<path d="M19 22L25 1H31" fill="none" stroke="var(--straw)" stroke-width="3"/><path d="'+body+'" fill="var(--glass)"/><path d="M6.500 18H25.500L23 38.500Q22.800 39.500 21 39.500H11Q9.200 39.500 9 38.500Z" fill="var(--juice)"/><path d="'+body+'" fill="none" stroke="var(--rim)" stroke-width="2" stroke-linejoin="round"/><path d="M4 11H28" stroke="var(--rim)" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="10" r="6" fill="var(--juice)" stroke="var(--peel)" stroke-width="2"/><path d="M7 5V15M2 10H12" stroke="#fff" stroke-width="1"/>'+(k==='carry'?'<rect x="11" y="22" width="7" height="7" rx="1.500" fill="#bfe9ff" stroke="#3b8fc4" transform="rotate(12 14 25)"/><rect x="15" y="29" width="6" height="6" rx="1.500" fill="#bfe9ff" stroke="#3b8fc4" transform="rotate(-10 18 32)"/>':'')+'</svg>'}
+function cupsViz(r){var lost=Math.min(r.lost,60);function group(n,k,label){if(!n)return '';var h='';for(var i=0;i<(k==='lost'?Math.min(n,60):n);i++)h+=cupSVG(k);return '<p><b>'+label+': '+n+'</b></p><div class="cups">'+h+'</div>'}
+return '<div class="viz"><h3>Your cups</h3>'+group(r.sold,'sold','Sold')+group(r.carry,'carry','Kept cold for tomorrow')+group(r.wasted,'waste','Thrown away')+group(r.lost,'lost','Customers you could not serve')+'</div>'}
+function lossBanner(r){if(!r.waste&&!r.missed)return '<div class="viz"><h3 class="good">No cups wasted, nobody sent away!</h3></div>';return '<div class="viz" data-cp="waste"><h3>Where you lost out</h3>'+(r.waste?'<p class="bad">'+r.wasted+' cups thrown away: '+money(r.waste)+' lost</p>':'')+(r.missed?'<p class="bad">'+r.lost+' customers found you sold out: '+money(r.missed)+' of profit missed</p>':'')+'</div>'}
+function row(a,b,c){return '<div'+(c?' class="'+c+'"':'')+'><span>'+a+'</span><span>'+b+'</span></div>'}
+function ledgerHtml(r){var L=r.led;return '<div class="viz" data-cp="ledger"><h3>Today’s books</h3><div class="math">'+row('Cash in the morning',money(L.open))+(L.gift?row('Gift',signed(L.gift)):'')+(L.up?row('Upgrades and lab',signed(-L.up)):'')+(L.fee?row('Card fees',signed(-L.fee)):'')+(L.borrow?row('Borrowed',signed(L.borrow)):'')+(L.repay?row('Loan paid back',signed(-L.repay)):'')+(L.jarIn||L.jarOut?row('Piggy bank',signed(L.jarOut-L.jarIn)):'')+row('Cups made ('+r.cups+' × '+money(r.cpc)+')',signed(-r.cost))+row('Sales',signed(r.rev))+(r.prize?row('Lottery prize!',signed(r.prize)):'')+(L.big?row('Surprise order cups',signed(-L.big)):'')+(r.big&&r.big.rev?row('Surprise order paid',signed(r.big.rev)):'')+(r.rent?row('Rent for your spot',signed(-r.rent)):'')+(r.feeFromCash?row('Loan fee',signed(r.feeFromCash)):'')+row('Cash tonight',money(r.cash),'tot')+row('Profit from today’s trading',money(r.profit),r.profit<0?'bad':'good')+'</div></div>'}
+function luckCard(r){var ch=Math.round(r.chance*10),actual=r.stockBefore+r.cups>0&&r.lost>=0&&r.wasted+r.carry===0,right=r.pred===(r.chance>=0.7?2:r.chance>=0.3?1:0);return '<div class="viz" data-cp="luck"><h3>Skill or luck?</h3><p>The weather was <b>'+W[r.actual].n+', '+deg(r.temp)+'</b>. The forecast said '+W[r.forecast].n+', '+deg(r.ftemp)+'.</p><p>The chance of selling out was about <b>'+ch+' in 10</b>. '+(right?'<span class="good">Your guess was right!</span>':'Your guess was different.')+' '+(actual?'You did sell out.':'You had cups left.')+'</p><div class="math">'+row('Usual result for this plan',money(r.expected))+row('What happened',money(r.profit))+row(r.luck>0?'Good luck':r.luck<0?'Bad luck':'No luck either way',signed(r.luck),'tot')+'</div></div>'}
+function priceLab(r){var m=1;r.pl.forEach(function(v){m=Math.max(m,Math.abs(v))});var best=r.pl.indexOf(Math.max.apply(null,r.pl))+1,s='<svg viewBox="0 0 320 130" role="img" aria-label="Usual profit at each price">';r.pl.forEach(function(v,i){var x=6+i*26,h=Math.abs(v)/m*48;s+='<rect x="'+x+'" y="'+(v>=0?62-h:62)+'" width="20" height="'+h+'" fill="'+(i+1===r.price?'var(--lemon)':v<0?'var(--bad)':'var(--teal)')+'"/><text x="'+(x+4)+'" y="126">€'+(i+1)+'</text>'});return '<div class="viz" data-cp="pricelab"><h3>Price lab: what if you charged differently?</h3>'+s+'</svg><p class="note">You charged '+money(r.price)+' (yellow). The best usual profit was at <b>'+money(best)+'</b>. Too cheap earns little; too dear scares buyers away.</p></div>'}
+function rivalTable(r){return '<div class="viz"><h3>Rival stands</h3><div class="tblwrap"><table><tr><th>Stand</th><th>Price</th><th>Sold</th><th>Profit</th><th>Cash</th></tr><tr><td><b>You</b></td><td>'+money(r.price)+'</td><td>'+r.sold+'</td><td>'+money(r.profit)+'</td><td>'+money(net())+'</td></tr>'+r.rivals.map(function(v){return '<tr><td>'+v.n+' ('+v.s+')</td><td>'+money(v.price)+'</td><td>'+v.sold+'</td><td>'+money(v.profit)+'</td><td>'+money(v.cash)+'</td></tr>'}).join('')+'</table></div></div>'}
+function lessonCard(k){return '<div class="card news"><span class="pill">Money lesson</span><h3>'+LESSONS[k][0]+'</h3><p>'+LESSONS[k][1]+'</p></div>'}
+function result(r){var riskNote=r.risk?'<div class="card '+(r.hedged?'deal':'risk')+'"><b>'+(r.hedged?'Your backup plan protected you from the supply problem.':'The supply problem hit you with no backup. Sometimes that is cheaper, sometimes not.')+'</b></div>':'';
+app().innerHTML=topbar()+'<h2>Day '+r.day+' results</h2>'+riskNote+bigResult(r)+lossBanner(r)+cupsViz(r)+'<div class="viz"><h3>Day by day</h3>'+chart()+'</div>'+ledgerHtml(r)+luckCard(r)+priceLab(r)+rivalTable(r)+lessonCard(r.lesson)+(S.day<DAYS?'<p class="note">Tomorrow: <b>'+PLAN[S.day].t+'</b></p>':'')+'<button class="btn wide" id="next">Round quiz →</button>';
+on('#next',function(){quiz(r)});window.scrollTo(0,0);save();armCP()}
+
+function final(){S.phase='final';var n=net(),all=S.rivals.map(function(v){return [v.n,v.cash]}).concat([['You',n]]).sort(function(a,b){return b[1]-a[1]});
+var waste=0,missed=0;S.hist.forEach(function(r){waste+=r.waste;missed+=r.missed});
+var cps=Object.keys(S.cp).map(function(k){return S.cp[k].state}),cnt=function(s){return cps.filter(function(x){return x===s}).length};
+app().innerHTML='<h1>'+(n>=GOAL?'🏆 You reached the goal!':'Season over')+'</h1><p>You finished with <b>'+money(n)+'</b> (goal '+money(GOAL)+'), after counting savings and any loan.</p>'+
+'<div class="viz"><h3>Ranking</h3><div class="math">'+all.map(function(a,i){return row((i+1)+'. '+a[0],money(a[1]),a[0]==='You'?'good':'')}).join('')+'</div></div><div class="viz"><h3>Your season</h3>'+chart()+'</div>'+
+'<div class="viz"><h3>Your scorecard</h3><div class="math">'+row('Think-first questions right',Object.keys(S.think).filter(function(k){return S.think[k]===0}).length+' of '+DAYS)+row('Surprise orders: sure / chance',S.hist.filter(function(r){return r.big&&r.big.choice==='safe'}).length+' / '+S.hist.filter(function(r){return r.big&&r.big.choice==='risk'}).length)+row('Quiz answers right first time',S.quiz.right+' of '+S.quiz.total)+row('Quiz level reached',qlevel()+' of 4')+row('★ Stars from town games',stars()+' of 18')+row('Pop-up checks: first try',cnt('first'))+row('Pop-up checks: after practice',cnt('later'))+row('Inventions: you / rivals',ni()+' / '+rivCount())+row('Piggy bank interest',money(S.jar.earned))+row('Wasted cups cost',money(waste))+row('Sold-out profit missed',money(missed))+row('Lottery tickets bought',S.tickets)+'</div></div>'+
+['room','luck','compound','save','enough','innov'].map(lessonCard).join('')+'<button class="btn wide" id="again">Play again</button>';
+on('#again',start);window.scrollTo(0,0);save()}
+function intro(){app().innerHTML='<div class="hero">'+cupSVG('sold','big')+'<h1>Lemonade Stand</h1></div><div class="card"><p>Run your stand for <b>'+DAYS+' days</b>. You start with '+money(START)+'. Reach <b>'+money(GOAL)+'</b>.</p><p>Each day brings something new and a little harder. Check the weather, think first, then choose how many cups to make and what to charge.</p><p><b>Profit</b> = money from sales − what it cost you.</p><p>Watch out for supply risks, and keep inventing, because three rival stands will.</p><p class="note">Quick questions pop up as you scroll. Every round ends with a quiz that gets harder when you do well.</p>'+(saved()?'<button class="btn wide" id="cont">Continue day '+saved().day+'</button><button class="btn ghost wide" id="go">Start a new game</button>':'<button class="btn wide" id="go">Start day 1</button>')+'</div>';on('#go',start);on('#cont',function(){var d=saved();if(d)resume(d);else start()})}
+/* each day: a new idea, a new difficulty and a reasoning question; first choice is the best reason */
+var PLAN=[
+{t:'Profit',n:'Choose your cups and price. Keep it simple today: the forecast is right.',q:'A cup costs €3. Why is selling at €3 a bad idea?',o:[['Nothing is left over as profit','Right: price minus cost is zero, however many you sell.'],['Nobody will buy it','Cheap lemonade sells well. The trouble is what you keep.'],['€3 is too high','Look at your cost: at €3 you only get your own money back.']]},
+{t:'The forecast can be wrong',n:'From today the weather may surprise you. Your books open too.',q:'The forecast says hot, but it is sometimes wrong. What is the most sensible plan?',o:[['Make a good amount, but keep some cash back','Right: you gain if it is hot and survive if it is not.'],['Spend every euro on cups','If it rains, your money is stuck in unsold cups.'],['Make nothing until you are sure','You are never sure. Waiting earns nothing.']]},
+{t:'Waste and tools',n:'The shop opens. A tool costs money now and may pay back later.',q:'A cooler costs €50 and saves about €6 of cups a day. Buying it with 7 days left is...',o:[['Probably worth it: about €42, if cups are left most days… but check: 7 × 6 is less than 50','Right: 7 × €6 = €42, which is less than €50. It only pays if you save more than that.'],['Surely worth it, coolers are useful','Useful is not enough. Compare what it saves with what it costs.'],['Worth it because it saves money every day','Add up all the days first: 7 × €6 = €42.']]},
+{t:'Saving and deals',n:'The piggy bank opens, and deal cards can appear.',q:'You have €80 and tomorrow’s cups need €60. How much can you safely put in the piggy bank today?',o:[['About €20, so you can still pay for cups','Right: save what you do not need soon.'],['All €80, to earn the most interest','Then you have nothing to make cups with.'],['Nothing, saving is only for rich people','Small savings count, and they grow.']]},
+{t:'Supply risk',n:'Lemons can run short or arrive late. A risk card comes today.',q:'A backup costs €10 and saves €1 a cup. You plan to make only 6 cups. Should you pay?',o:[['No: it saves €6 but costs €10','Right: check the numbers for your own plan.'],['Yes: a backup is always smart','Not if it costs more than it saves.'],['Yes: €1 a cup is a lot','6 cups save only €6.']]},
+{t:'Invent or fall behind',n:'The Innovation Lab opens, and rivals start inventing.',q:'An invention takes 2 or 3 days and may fail. When is the best time to start one?',o:[['Early enough that many selling days are left','Right: more days means more time to earn the cost back.'],['On the last day','There would be no days left to use it.'],['Never, because it may fail','Then rivals who try will pull ahead.']]},
+{t:'Fixed costs: rent',n:'Your spot now costs €5 rent every day. The bank also opens.',q:'Rent is €5 whether you sell or not. If you earn €2 on each cup, how many cups just cover the rent?',o:[['3 cups','Right: 2 cups give only €4, so you need 3.'],['2 cups','2 × €2 = €4, still €1 short.'],['5 cups','5 cups cover it, but 3 are already enough.']]},
+{t:'Competition',n:'A new stand opens on your street today: fewer customers.',q:'A new stand takes some of your customers. What is the smartest first step?',o:[['Make fewer cups and think about what makes yours special','Right: match supply to demand, and give people a reason to pick you.'],['Cut your price to €1','You would lose money on every cup.'],['Make twice as many cups','Fewer customers means more waste.']]},
+{t:'Rising costs',n:'Lemons now cost €1 more per cup, and rent goes up to €8.',q:'Your cost goes up by €1. What should you check before raising your price by €1?',o:[['Whether enough people will still buy','Right: a higher price can lose buyers, so compare total profit.'],['Nothing, always raise it','Some buyers may walk away.'],['What colour your sign is','The sign does not decide whether the sum works.']]},
+{t:'The last day',n:'Unsold cups are worth nothing tonight. Use everything you have learned.',q:'On the last day, which plan is wisest?',o:[['Make about what you expect to sell','Right: leftovers have no value now.'],['Make 100 cups, it is the last chance','Unsold cups become a loss.'],['Raise the price to €12','Very few people will buy at that price.']]}];
+PLAN[2].q='A cooler costs €50 and would save about €6 of cups a day. With 7 days left, is it worth it?';
+PLAN[2].o[0][0]='No: 7 × €6 = €42, less than €50';PLAN[2].o[1][0]='Yes: coolers are useful';PLAN[2].o[2][0]='Yes: it saves money every day';
+function rent(){return S.day>=9?8:S.day>=7?5:0}
+function thinkHtml(){var d=PLAN[S.day-1],t=S.think[S.day],h='<div class="card news"><span class="pill">Day '+S.day+' of '+DAYS+' · new today</span><h2>'+d.t+'</h2><p>'+d.n+'</p><p><b>Think first:</b> '+d.q+'</p>';
+if(t==null){var order=S.today.order;h+=order.map(function(i){return '<button class="btn ghost wide think" data-i="'+i+'">'+d.o[i][0]+'</button>'}).join('')}
+else h+='<p class="'+(t===0?'good':'bad')+'">'+(t===0?'Good reasoning. ':'Think again. ')+d.o[t][1]+'</p>'+(t?'<p>Best answer: <b>'+d.o[0][0]+'</b></p>':'');
+return h+'</div>'}
+/* surprise bulk order: a sure deal or a bigger, risky one */
+var BUYERS=['A hotel','The football club','A birthday party','The town library'];
+function newBig(){var t=S.today;if(S.bulkDays.indexOf(S.day)<0)return;var n=pick([15,20,30]),c=S.baseCpc+(t.spike?1:0);
+if(t.ev&&t.ev.id==='late')t.ev=null;
+t.big={who:pick(BUYERS),n:n,safe:c+2,price:c+pick([5,6]),p:pick([5,7]),choice:null}}
+function bigCost(){var b=S.today.big;return b.n*ecpc(b.n)}
+function bigSums(n,cost,safe,price,p){return {safe:n*safe-cost,win:n*price-cost,lose:-cost,avg:Math.round(p/10*n*price-cost)}}
+function bigHtml(){var b=S.today.big;if(!b)return '';var cost=b.choice&&b.choice!=='no'?b.cost:bigCost(),s=bigSums(b.n,cost,b.safe,b.price,b.p),h='<div class="card surprise"><span class="pill">🎁 Surprise card</span><h2>'+b.who+' wants '+b.n+' cups of special mint lemonade</h2><p>Making them costs <b>'+money(cost)+'</b>, paid now. They are extra to your normal cups.</p>'+
+'<div class="deals"><div><b>🔒 Sure deal</b><br>'+money(b.safe)+' a cup<br>Paid for certain</div><div><b>🎲 Big chance</b><br>'+money(b.price)+' a cup<br>They buy in <b>'+b.p+' of 10</b> cases. If not, the cups are thrown away.</div></div>';
+if(!b.choice)return h+'<p><b>Work it out first:</b> what do you get each way? What could you lose? Could you still carry on if it goes wrong?</p><button class="btn wide big" data-c="safe" '+(S.cash<cost?'disabled':'')+'>Take the sure deal</button><button class="btn ghost wide big" data-c="risk" '+(S.cash<cost?'disabled':'')+'>Take the big chance</button><button class="btn ghost wide big" data-c="no">No thanks</button>'+(S.cash<cost?'<p class="note">Not enough cash to make them.</p>':'')+'</div>';
+if(b.choice==='no')return h+'<p class="note">You said no. No gain, no risk.</p></div>';
+return h+'<p class="good">You chose the '+(b.choice==='safe'?'sure deal':'big chance')+'. No changing now!</p><div class="math">'+row('Sure deal profit',money(s.safe))+row('Big chance, if they buy',money(s.win))+row('Big chance, if they cancel',money(s.lose))+row('Big chance, average of 10 tries',money(s.avg))+'</div></div>'}
+function chooseBig(c){var b=S.today.big;if(!b||b.choice)return;if(c!=='no'){var cost=bigCost();if(S.cash<cost)return;b.cost=cost;S.cash-=cost;S.led.big=cost}b.choice=c;morning(true)}
+/* settle the order when the stand opens */
+function settleBig(){var b=S.today.big;if(!b||!b.choice)return null;var o={who:b.who,n:b.n,choice:b.choice,p:b.p,price:b.price,safe:b.safe,cost:0,rev:0,expected:0,win:false};
+if(b.choice==='no')return o;var s=bigSums(b.n,b.cost,b.safe,b.price,b.p);o.cost=b.cost;o.sums=s;
+if(b.choice==='safe'){o.win=true;o.rev=b.n*b.safe;o.expected=s.safe}else{o.win=Math.random()<b.p/10;o.rev=o.win?b.n*b.price:0;o.expected=s.avg}
+return o}
+function bigResult(r){var o=r.big;if(!o)return '';if(o.choice==='no')return '<div class="viz"><h3>🎁 Surprise order</h3><p>You said no, so you earned and lost nothing on it.</p></div>';
+var s=o.sums,h='';for(var i=0;i<Math.min(o.n,30);i++)h+=cupSVG(o.win?'sold':'waste','cup mini');
+return '<div class="viz"><h3>🎁 Surprise order</h3><p class="'+(o.win?'good':'bad')+'">'+(o.choice==='safe'?'Sure deal: paid as promised.':o.win?'Big chance: they bought!':'Big chance: they cancelled.')+' Profit '+money(o.rev-o.cost)+'.</p><div class="cups">'+h+'</div><p class="note">Sure deal: '+money(s.safe)+'. Big chance on average: '+money(s.avg)+', but one day gives either '+money(s.win)+' or '+money(s.lose)+'. A good choice depends on the average <i>and</i> on whether you can afford the bad day.</p></div>'}
+/* ---------- round quiz: 5 questions, levels 1 to 4, gets harder when it goes well ---------- */
+function nq(t,q,a,hint,why){return {k:'n',t:t,q:q,a:a,hint:hint,why:why}}
+var up=Math.ceil,dn=Math.floor;
+/* number puzzles: new numbers every time; most need two or three steps */
+var CALC=[
+[1,'leftover',function(){var c=rnd(2,4),p=c+rnd(2,5),m=rnd(12,24),s=m-rnd(2,6);while(s*p-m*c<3)p++;return nq('Two steps','You make '+m+' cups for €'+c+' each. You sell only '+s+' of them, for €'+p+' each. What is your profit?',s*p-m*c,'You paid for all '+m+' cups, not only the ones you sold.',s+' × '+p+' = '+s*p+' came in. '+m+' × '+c+' = '+m*c+' went out. '+s*p+' − '+m*c+' = '+(s*p-m*c)+'.')}],
+[1,'breakeven',function(){var m=rnd(3,6),f=m*rnd(3,7)+rnd(1,m-1);return nq('Break-even','A market spot costs €'+f+'. You earn €'+m+' on every cup. How many cups must you sell so that you lose nothing?',up(f/m),'Almost enough is not enough. Check one cup fewer.',dn(f/m)+' cups earn only €'+dn(f/m)*m+'. So you need '+up(f/m)+'.')}],
+[1,'backwards',function(){var s=rnd(20,60),c=rnd(10,s-5),e=rnd(20,70);return nq('Think backwards','Tonight you have €'+(s-c+e)+'. Today you spent €'+c+' on cups and customers paid you €'+e+'. How much did you have this morning?',s,'Walk back in time: undo what came in, then undo what went out.',(s-c+e)+' − '+e+' + '+c+' = '+s+'.')}],
+[1,'twoplans',function(){var a=rnd(14,24),x=rnd(2,3),b=rnd(8,13),y=x+rnd(2,3);if(a*x===b*y)a++;return nq('Compare','Plan A: '+a+' cups with €'+x+' profit each. Plan B: '+b+' cups with €'+y+' profit each. How many euros more does the better plan earn?',Math.abs(a*x-b*y),'Work out both plans fully, then find the gap.','A earns €'+a*x+', B earns €'+b*y+'. The gap is €'+Math.abs(a*x-b*y)+'.')}],
+[2,'payback',function(){var s=rnd(6,14),d=rnd(3,6),c=s*d-rnd(1,s-1);return nq('Pay back','A machine costs €'+c+'. It saves you €1 on every cup, and you make '+s+' cups a day. After how many full days has it paid for itself?',up(c/s),'How much does it save in one day?','It saves €'+s+' a day. After '+(d-1)+' days that is €'+s*(d-1)+', after '+d+' days €'+s*d+'. So '+d+' days.')}],
+[2,'grow',function(){var b=20*rnd(4,9),d=3,x=b,l=[];for(var i=0;i<d;i++){x+=dn(x/10);l.push('€'+x)}return nq('Growing money','You save €'+b+'. Each night the bank adds 10% of what is in the jar (whole euros, rounded down). How much is in the jar after 3 nights?',x,'The second night, 10% is counted from the new, bigger amount.','Night by night: '+l.join(', ')+'. It grows a little faster each time.')}],
+[2,'keep',function(){var c=rnd(3,5),r=rnd(6,14),m=rnd(6,12)*c+r+rnd(1,c-1);return nq('Keep enough','You have €'+m+'. Tonight you must still pay €'+r+' rent from this money, even if you sell nothing. Each cup costs €'+c+'. How many cups can you safely make?',dn((m-r)/c),'Put the rent aside first.',m+' − '+r+' = '+(m-r)+'. That pays for '+dn((m-r)/c)+' whole cups.')}],
+[2,'chain',function(){var m=rnd(20,45),l=rnd(4,9);return nq('Puzzle','Max earned €'+m+'. Sam earned €'+l+' less than Max. Penny earned twice as much as Sam. How much did all three earn together?',m+(m-l)*3,'Find Sam first. Then Penny.','Sam €'+(m-l)+', Penny €'+2*(m-l)+', Max €'+m+'. Together €'+(m+(m-l)*3)+'.')}],
+[3,'price',function(){for(;;){var c=rnd(2,4),p=rnd(5,7),n=rnd(18,28),q=p+2,k=n-rnd(4,9),a=n*(p-c),b=k*(q-c);if(a!==b)return nq('Best price','Each cup costs €'+c+'. At €'+p+', '+n+' people buy. At €'+q+', only '+k+' buy. How many euros more profit does the better price bring?',Math.abs(a-b),'For each price: profit on one cup, times the number of buyers.','At €'+p+': '+n+' × '+(p-c)+' = '+a+'. At €'+q+': '+k+' × '+(q-c)+' = '+b+'. The gap is €'+Math.abs(a-b)+'.')}}],
+[3,'chance',function(){var k=rnd(3,7),w=10*rnd(4,9),c=rnd(5,11);return nq('Chance','A deal costs €'+c+' every time. In '+k+' of 10 cases it pays you €'+w+', otherwise nothing. You do it 10 times and luck is normal. What is your total profit?',k*w-10*c,'You pay all 10 times, but win only '+k+' times.',k+' × '+w+' = '+k*w+' comes in. 10 × '+c+' = '+10*c+' goes out. Profit €'+(k*w-10*c)+'.')}],
+[3,'percent',function(){var n=20*rnd(2,4),pc=pick([10,20,25]),c=rnd(2,3),p=c+rnd(3,5);if(n*pc%100)pc=10;var w=n*pc/100;return nq('Percent','You make '+n+' cups for €'+c+' each. '+pc+'% go to waste. The rest sell for €'+p+' each. What is your profit?',(n-w)*p-n*c,pc+'% of '+n+' is '+w+'. Those cups still cost money.',(n-w)+' × '+p+' = '+(n-w)*p+', minus '+n+' × '+c+' = '+n*c+'. Profit €'+((n-w)*p-n*c)+'.')}],
+[3,'loan',function(){var l=10*rnd(4,10),f=rnd(2,4),d=rnd(4,7),g=rnd(f*d+3,f*d+20);return nq('Loan','You borrow €'+l+' and pay €'+f+' every day for '+d+' days, then you give the €'+l+' back. With the borrowed money you earned €'+g+' profit before the loan costs. How much is really left for you?',g-f*d,'The €'+l+' goes back, so it is neither won nor lost. What did the loan cost?','The loan cost '+d+' × '+f+' = €'+f*d+'. '+g+' − '+f*d+' = €'+(g-f*d)+'.')}],
+[4,'rush',function(){var a=rnd(2,4),b=rnd(5,6),h=rnd(3,5);return nq('Brain twister',a+' helpers fill '+a*b+' cups in 10 minutes. How many cups do '+(a+h)+' helpers fill in 20 minutes?',(a+h)*b*2,'How many cups does one helper fill in 10 minutes?','One helper fills '+b+' in 10 minutes, '+2*b+' in 20 minutes. '+(a+h)+' × '+2*b+' = '+(a+h)*b*2+'.')}],
+[4,'bundle',function(){var j=rnd(3,8),d=10*rnd(1,2);return nq('Brain twister','A jug and a cup cost €'+(d+2*j)+' together. The jug costs exactly €'+d+' more than the cup. What does the cup cost?',j,'Your first idea may feel right. Test it: is the difference really €'+d+'?','Cup €'+j+', jug €'+(j+d)+': together €'+(d+2*j)+', and the difference is €'+d+'.')}],
+[4,'fixed',function(){for(;;){var c=rnd(2,3),p=c+rnd(3,4),r=rnd(6,10),g=rnd(20,40),n=(g+r)/(p-c);if(n===dn(n))return nq('Work it out','Cups cost €'+c+' and sell for €'+p+'. Rent is €'+r+' a day. How many cups must you sell to keep exactly €'+g+' at the end of the day?',n,'The cups must earn your goal and the rent together.','You need '+g+' + '+r+' = '+(g+r)+'. Each cup brings '+(p-c)+'. '+(g+r)+' ÷ '+(p-c)+' = '+n+'.')}}],
+[4,'rival',function(){var s=rnd(20,40),a=rnd(8,12),b=a-rnd(2,4),d=rnd(4,7),x=s+(a-b)*d;return nq('Catch up','Penny is €'+(x-s)+' ahead of you. You earn €'+a+' a day, she earns €'+b+'. After how many days do you have the same?',d,'How much closer do you get each day?','You get €'+(a-b)+' closer every day. '+(x-s)+' ÷ '+(a-b)+' = '+d+'.')}]];
+/* reasoning questions: [level, question, answer, three tempting wrong ones, why] */
+var THINK=[
+[1,'You sold out by noon and 15 people left without a cup. What does that tell you?','You made too few, or the price was low',['It was a perfect day, nothing to improve','You should make fewer cups next time','People do not really like your lemonade'],'Selling out feels great, but 15 people wanted to pay you and could not.'],
+[1,'You took in €80 today. Were you successful?','You cannot know until you see the costs',['Yes, because €80 is a lot of money for one single day','Yes, because nobody took money away','No, only €100 or more is a success'],'If making the cups cost €90, you lost €10. Money in is not profit.'],
+[1,'The price is €3 and the cup costs €3. You sell 50 cups. What happened?','You worked hard and earned nothing',['You earned €150, a very good day','You lost €3 on each of the cups','You earned €50, one for every cup'],'50 × €0 profit is still €0.'],
+[1,'The forecast said sun. It rained and you lost money. What is the best question to ask tonight?','Was my plan sensible for what I knew?',['How do I punish the weather service?','Why do I always have such bad luck?','Should I stop selling lemonade now?'],'You control the plan, not the rain. Judge the plan.'],
+[1,'20 cups are left tonight. Which reason could NOT explain it?','Too many people wanted lemonade',['It was colder than you expected','Your price was too high for such a cloudy day','You made more cups than usual'],'If too many people wanted it, nothing would be left.'],
+[1,'You can buy 10 lemons for €5 or 25 lemons for €10. You need 10 today and lemons rot by tomorrow. What is cheaper for you?','10 for €5, the rest would rot',['25 for €10, each lemon costs less','Both are the same in the end','25 for €10, more is always better'],'A bargain you cannot use is not a bargain.'],
+[2,'You paid €50 for a cooler that is no use. Someone offers €15 for it. What matters for your choice?','Whether €15 helps you more than the cooler',['That you would lose €35 if you sold it','That you should wait until someone pays the full €50','That selling it shows you made a mistake'],'The €50 is gone whatever you do. Only what comes next counts.'],
+[2,'Three rainy days in a row. Ben says: “Tomorrow MUST be sunny!” What is wrong?','Past rain does not force the sun to come',['Nothing, it evens out after three days','It must rain again, because it always does','Ben should have said it after two days'],'The weather does not keep score. Use the forecast.'],
+[2,'On hot days you sell more lemonade, and more people get sunburnt. Does lemonade cause sunburn?','No, the hot sun causes both of them',['Yes, because both go up together','Yes, but only if you drink a lot','No, sunburn causes the lemonade'],'Two things can rise together because of a third thing.'],
+[2,'Max cut his price from €6 to €5 and sold a few more cups. Cups cost €3. Did it help him?','Only if he sold over 3 cups for every 2 before',['Yes, selling more cups is always better','No, a lower price can never help anyone','Yes, as long as he sold at least one cup more than before'],'His profit per cup fell from €3 to €2. He needs 3 cups where 2 were enough.'],
+[2,'Why keep €20 in the jar when you could make more cups with it?','One bad day cannot stop you then',['Because spending money is always bad','Because the jar earns more than cups','Because €20 is too little to be useful'],'The spare money may earn less, but it keeps you in the game.'],
+[2,'Nine of ten customers in your queue say your lemonade is great. Why might that not be the whole truth?','Those who dislike it are not in the queue',['Nine people are never telling the truth','The tenth customer is always right','People in a queue cannot taste well'],'You only asked the people who came back. Ask those who walk past, too.'],
+[3,'Deal A: €30 for sure. Deal B: €100 in 4 of 10 cases, else nothing. You need €20 for rent tonight and have €0. What is wise?','A, because tonight you cannot afford zero',['B, because on average it pays €40','B, because €100 is more than €30','A, because on average it pays more'],'B is better on average. But in 6 of 10 cases you could not pay. Both facts count.'],
+[3,'Your rival sells at a price below her cost. What will most likely happen?','She loses more with every cup she sells',['She wins, because she has more customers','She earns it back by selling many more','Nothing, because the price is her choice'],'Many times a small loss is a big loss.'],
+[3,'“Everyone who bought my book got rich!” says a man. What should you ask first?','How many bought it and did not get rich?',['How much does the book cost in total?','Can I buy two of them right away?','How rich are you yourself by now?'],'You only hear from the winners. The others stay silent.'],
+[3,'A new flavour raised sales by 10 cups for three days, then sales went back. Best explanation?','It was new and exciting for a short time',['The flavour got worse after three days','Sales always fall on the fourth day','The customers forgot where you are'],'New things pull people in. Then others copy them, or people get used to them.'],
+[3,'You can fix one thing. Waste costs €4 a day. Sold-out customers cost €12 a day. Queue jokes cost €0. What comes first?','Sold-out customers',['Waste, because throwing away feels bad','Queue jokes, because they annoy you','All three together, to be fair to each'],'Start where the most money is lost, not where it feels worst.'],
+[3,'Your stand earned €200 in July with 20 days of sun. In August there were 10 days of sun and you earned €150. When did you do better per sunny day?','August, with €15 a day',['July, with €200 in total','July, with €20 a day','Both months were equal'],'July: 200 ÷ 20 = €10. August: 150 ÷ 10 = €15.'],
+[4,'A coin lands on heads 5 times in a row. What is the chance of heads next time?','Still 1 in 2',['Less, because tails is due','More, because heads is hot','Zero after five in a row'],'The coin has no memory.'],
+[4,'A €50 price is cut by 20%. Next day it goes up by 20%. What is the price now?','€48',['€50','€52','€60'],'20% off 50 is 40. 20% of 40 is only 8. 40 + 8 = 48.'],
+[4,'All good stands have a sign. Your stand has a sign. What follows for sure?','Nothing certain about your stand',['Your stand must be a good stand','Stands without a sign have bad luck','A bigger sign makes it even better'],'Bad stands can have signs, too.'],
+[4,'Two plans earn the same on average. Plan A always gives €20. Plan B gives €0 or €40. When could B be the better pick?','When €20 is not enough but €40 is',['Never, because A is safe every time','Always, because €40 is more than €20','When you have no money left at all'],'If you need €40 tonight, €20 for sure does not help. What you need changes what is wise.'],
+[4,'You earned more than Sam 7 days out of 10, yet Sam has more money. How can that be?','His 3 good days were much bigger',['That is not possible, someone cheated','He must have started a day later','You must have counted some of the days twice'],'How often you win is not the same as how much you win.'],
+[4,'To save time you check only sunny days and find: “My price is perfect!” What is the mistake?','You left out the days that could prove you wrong',['There is no mistake, sunny days matter most','You should have checked the sunny days twice','A price can never be perfect on any kind of day'],'Look hardest for the facts that could show you are wrong.']];
+function shuffle(a){return a.map(function(v){return [Math.random(),v]}).sort(function(x,y){return x[0]-y[0]}).map(function(x){return x[1]})}
+function qlevel(){return Math.max(1,Math.min(4,S.qlv||1))}
+/* choose unseen items, nearest to the wanted level first */
+function near1(list,lv,key){var free=list.filter(function(x){return !S.asked[key(x)]});if(!free.length)free=list;var d=Math.min.apply(null,free.map(function(x){return Math.abs(x[0]-lv)})),x=pick(free.filter(function(y){return Math.abs(y[0]-lv)===d}));S.asked[key(x)]=1;return x}
+function calcQ(lv){/* stay on this level: least used puzzle type first, fresh numbers each time */var L=CALC.filter(function(c){return c[0]===lv}),u=function(c){return S.asked['c'+c[1]]||0},m=Math.min.apply(null,L.map(u)),x=pick(L.filter(function(c){return u(c)===m}));S.asked['c'+x[1]]=m+1;var q=x[2]();q.lv=x[0];return q}
+function thinkQ(lv){var x=near1(THINK,lv,function(c){return 't'+THINK.indexOf(c)});return {k:'m',t:'Think it through',q:x[1],a:x[2],o:shuffle([x[2]].concat(x[3])),why:x[4],lv:x[0]}}
+function dayQ(r){/* about the day just played, with a twist */
+if(r.cups>0&&r.regSold>3){var x=rnd(2,4);if(Math.random()<.5)return nq('Your own day','Today you made '+r.cups+' cups for €'+r.cpc+' each. If every cup had cost €'+x+' more, how much would you have paid for all of them?',r.cups*(r.cpc+x),'First the new cost of one cup.',r.cups+' × €'+(r.cpc+x)+' = €'+r.cups*(r.cpc+x)+'.');
+var fw=Math.min(5,dn(r.regSold/2)),n=r.regSold-fw;return nq('Your own day','Today you sold '+r.regSold+' cups at your price of €'+r.price+'. Imagine you had charged €'+x+' more and '+fw+' fewer people had bought. How much money would have come in?',n*(r.price+x),'Find the new price and the new number of buyers first.',n+' buyers × €'+(r.price+x)+' = €'+n*(r.price+x)+'.')}
+return calcQ(1)}
+/* plan challenge: money limit from level 2, unsure weather from level 3 */
+function demand0(wk,p){return Math.round(W[wk].base*Math.max(0,2-p/W[wk].ref))}
+function planVal(q,c,p){function v(wk){return Math.min(c,demand0(wk,p))*p-c*q.cost-q.rent}return q.w2?(v(q.w1)*q.odds+v(q.w2)*(10-q.odds))/10:v(q.w1)}
+function planBest(q){var b={v:-1e9};for(var c=0;c<=q.max;c++)for(var p=1;p<=12;p++){var v=planVal(q,c,p);if(v>b.v)b={v:v,c:c,p:p}}return b}
+function planQ(lv){var q={k:'p',t:'Plan challenge',lv:lv,cost:rnd(2,4),rent:lv>=2?rnd(3,8):0,w1:pick(lv>=3?['hot','sunny']:['hot','sunny','cloudy']),w2:lv>=3?pick(['cloudy','rainy']):null,odds:lv>=3?pick([5,6,7]):10,max:60};if(lv>=2){q.cash=rnd(30,70);q.max=Math.min(60,dn(q.cash/q.cost))}return q}
+function makeQuiz(r){var lv=qlevel();return {day:r.day,lv:lv,i:0,right:0,q:[dayQ(r),thinkQ(lv),calcQ(lv),thinkQ(Math.min(4,lv+1)),planQ(lv)],res:[]}}
+
+function quiz(r){if(!S.qz||S.qz.day!==r.day)S.qz=makeQuiz(r);S.phase='quiz';save();var z=S.qz;
+if(z.i>=z.q.length)return quizEnd(r);var q=z.q[z.i],tries=0;
+app().innerHTML=topbar()+'<div class="card"><span class="pill">'+q.t+'</span> <span class="note">Level '+z.lv+' '+'🔥'.repeat(z.lv)+'</span><h2>Round quiz ('+(z.i+1)+' of '+z.q.length+')</h2><div class="dots">'+z.q.map(function(_,i){return '<i class="'+(i<z.i?(z.res[i]?'y':'n'):i===z.i?'c':'')+'"></i>'}).join('')+'</div><div id="qb"></div><div id="qfb" role="status"></div><div id="qnext"></div></div>';
+window.scrollTo(0,0);
+function score(ok){S.quiz.total++;if(ok)S.quiz.right++;z.res[z.i]=ok?1:0;if(ok)z.right++}
+function next(msg){z.i++;save();$('#qfb').innerHTML=msg;$('#qnext').innerHTML='<button class="btn wide" id="qn">'+(z.i<z.q.length?'Next question':'See how I did')+'</button>';on('#qn',function(){quiz(r)})}
+function lock(){document.querySelectorAll('#qb button,#qb input').forEach(function(b){b.disabled=true})}
+if(q.k==='n'){$('#qb').innerHTML='<p><b>'+q.q+'</b></p>'+stepper('qv')+'<button class="btn" id="qcheck">Check</button><p class="note">Paper and pencil are allowed.</p>';var inp=$('#qv');inp.value='';inp.placeholder='?';bindStepper($('#qb'));
+on('#qcheck',function(){if(inp.value===''){$('#qfb').innerHTML='<p class="note">Type your answer first.</p>';return}var ok=+inp.value===q.a;tries++;if(tries===1)score(ok);if(ok){lock();next('<p class="good">'+(tries===1?'Yes, first try!':'Yes, you worked it out!')+'</p><p class="note">'+q.why+'</p>')}else if(tries<3)$('#qfb').innerHTML='<p class="bad">Not '+inp.value+'. '+(tries===1?'Look again, step by step.':'Hint: '+q.hint)+'</p>';else{lock();next('<p class="bad">The answer is '+q.a+'.</p><p class="note">'+q.why+'</p>')}})}
+else if(q.k==='m'){$('#qb').innerHTML='<p><b>'+q.q+'</b></p>'+q.o.map(function(o,i){return '<button class="btn ghost wide opt" data-i="'+i+'">'+o+'</button>'}).join('');
+on('.opt',function(b){var ok=q.o[+b.dataset.i]===q.a;tries++;if(tries===1)score(ok);b.classList.add(ok?'ok':'no');b.disabled=true;if(ok||tries>1){lock();if(!ok)document.querySelectorAll('.opt').forEach(function(e){if(q.o[+e.dataset.i]===q.a)e.classList.add('ok')});next('<p class="'+(ok?'good':'bad')+'">'+(ok?(tries===1?'Good thinking!':'Yes, that is it.'):'The best answer is marked.')+'</p><p class="note">'+q.why+'</p>')}else $('#qfb').innerHTML='<p class="bad">That sounds right, but it is not. Why not? Choose once more.</p>'})}
+else{var b=planBest(q),unsure=q.w2?'<b>'+q.odds+' of 10</b> chance of '+W[q.w1].n+', otherwise '+W[q.w2].n:'<b>'+W[q.w1].n+'</b> for sure';
+$('#qb').innerHTML='<p>Weather: '+unsure+'.<br>Each cup costs <b>€'+q.cost+'</b>.'+(q.rent?' Rent is <b>€'+q.rent+'</b>.':'')+(q.cash?' You have <b>€'+q.cash+'</b> for cups.':'')+'</p><p><b>Get within 10% of the best possible profit. You have 3 tests.</b></p><label class="ctl">Cups: <span id="pcv">10</span><input type="range" id="pc" min="0" max="'+q.max+'" value="'+Math.min(10,q.max)+'"></label><label class="ctl">Price: €<span id="ppv">4</span><input type="range" id="pp" min="1" max="12" value="4"></label><button class="btn" id="pt">Test my plan</button><div id="plog"></div>';
+var pc=$('#pc'),pp=$('#pp');$('#pcv').textContent=pc.value;pc.oninput=function(){$('#pcv').textContent=pc.value};pp.oninput=function(){$('#ppv').textContent=pp.value};
+on('#pt',function(){var c=+pc.value,p=+pp.value,v=planVal(q,c,p),ok=v>=b.v-Math.max(1,Math.abs(b.v)*.1);tries++;
+var d1=demand0(q.w1,p),d2=q.w2?demand0(q.w2,p):null;
+$('#plog').insertAdjacentHTML('beforeend','<p class="'+(ok?'good':'')+'">Test '+tries+': '+c+' cups at €'+p+' → '+(q.w2?'average ':'')+money(v)+'. <span class="note">'+d1+' buyers'+(q.w2?' if '+W[q.w1].n+', '+d2+' if '+W[q.w2].n:'')+'</span></p>');
+if(ok||tries>=3){score(ok);lock();next('<p class="'+(ok?'good':'bad')+'">'+(ok?'Great plan!':'Not quite this time.')+'</p><p class="note">Best plan: '+b.c+' cups at €'+b.p+', '+(q.w2?'on average ':'')+money(b.v)+'.</p>')}})}}
+function quizEnd(r){var z=S.qz,n=z.q.length;if(!z.done){z.done=1;z.old=z.lv;S.qlv=z.right>=4?Math.min(4,z.lv+1):z.right<=1?Math.max(1,z.lv-1):z.lv;save()}
+var go=S.day>=DAYS?'See my final score':'Go to day '+(S.day+1);
+app().innerHTML=topbar()+'<div class="card"><h2>Quiz result: '+z.right+' of '+n+'</h2><div class="dots">'+z.res.map(function(x){return '<i class="'+(x?'y':'n')+'"></i>'}).join('')+'</div><p class="note">Only first tries count.</p><p>'+(S.day>=DAYS?'That was the last quiz.':S.qlv>z.old?'<b>Level up!</b> Tomorrow’s quiz is harder: level '+S.qlv+' '+'🔥'.repeat(S.qlv):S.qlv<z.old?'Tomorrow we practise on level '+S.qlv+' first.':z.old===4?'You are on the top level. Stay sharp!':'4 right answers take you to level '+(z.old+1)+'.')+'</p><button class="btn wide" id="nd">'+go+'</button><button class="btn ghost wide" id="tw">🎮 Play in Lemon Town first</button></div>';
+on('#nd',nextDay);on('#tw',function(){town(r)});window.scrollTo(0,0)}
+function nextDay(){backTo=null;if(S.day>=DAYS)final();else{S.day++;newDay();morning()}}
+/* ---------- Lemon Town: optional games after the round quiz ---------- */
+var WHO={mia:{n:'Mia',hair:'#5b3a1e',skin:'#f2c9a0',shirt:'#e5484d'},ben:{n:'Ben',hair:'#2b2018',skin:'#a86b42',shirt:'#3b8fc4'},olive:{n:'Grandma Olive',hair:'#d9d6d0',skin:'#f0c8a8',shirt:'#8e6bb0'},max:{n:'Max',hair:'#c9822b',skin:'#f6d3b0',shirt:'#2f6f4f'},penny:{n:'Penny',hair:'#8a2f1f',skin:'#f6d3b0',shirt:'#e58fb0'},kofi:{n:'Mr Kofi',hair:'#1d1713',skin:'#7a4a2b',shirt:'#d98e04'},lena:{n:'Lena',hair:'#e0b84c',skin:'#f6d3b0',shirt:'#0b7a75'},sam:{n:'Sam',hair:'#39302a',skin:'#d9a273',shirt:'#5a6b8c'}};
+var SPOT={market:{x:190,y:270,n:'the market'},school:{x:400,y:255,n:'the school'},bank:{x:610,y:265,n:'the bank'},pond:{x:800,y:330,n:'the pond'},park:{x:300,y:400,n:'the park'},bakery:{x:520,y:410,n:'the bakery'},workshop:{x:905,y:245,n:'the workshop'}};
+var HERO0={x:112,y:340};
+function T(){if(!S.town)S.town={hero:0,pos:null};return S.town}
+/* people drawn in code; mood changes the face */
+function person(w,mood,x,y,sc){var eyes=mood==='happy'?'<path d="M-7 -49q3 -4 6 0M1 -49q3 -4 6 0" stroke="#2b2018" stroke-width="2" fill="none"/>':'<circle cx="-4" cy="-49" r="1.900" fill="#2b2018"/><circle cx="4" cy="-49" r="1.900" fill="#2b2018"/>';
+var mouth=mood==='happy'?'M-5 -42q5 6 10 0':mood==='sad'?'M-5 -39q5 -5 10 0':'M-4 -41h8';
+return '<g transform="translate('+(x||0)+' '+(y||0)+') scale('+(sc||1)+')"><ellipse cx="0" cy="1" rx="15" ry="4" fill="rgba(0,0,0,.2)"/><path d="M-6 -12V0M6 -12V0" stroke="#40424f" stroke-width="7" stroke-linecap="round"/><path d="M-12 -12Q-13 -34 0 -35Q13 -34 12 -12Z" fill="'+w.shirt+'"/><path d="M-11 -30L-17 -17M11 -30L17 -17" stroke="'+w.skin+'" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="-48" r="13" fill="'+w.skin+'"/><path d="M-13.500 -48Q-14 -63 0 -63Q14 -63 13.500 -48Q8 -56 0 -56Q-8 -56 -13.500 -48Z" fill="'+w.hair+'"/>'+eyes+'<path d="'+mouth+'" stroke="#2b2018" stroke-width="2" fill="none" stroke-linecap="round"/></g>'}
+var HEROES=[{n:'Red',hair:'#3a2a1c',skin:'#e8b98f',shirt:'#e5484d'},{n:'Blue',hair:'#1d1713',skin:'#8b5a36',shirt:'#2f7fc1'},{n:'Green',hair:'#d8a93a',skin:'#f6d3b0',shirt:'#2f8f5b'},{n:'Purple',hair:'#6b2d1a',skin:'#c98d5f',shirt:'#8e5bb5'}];
+
+function town(r){var t=T();S.phase='town';if(!t.pos||t.at!==r.day){t.at=r.day;t.pos={x:HERO0.x,y:HERO0.y}}drawTown(r)}
+function house(x,y,w,h,wall,roof,label){return '<g transform="translate('+x+' '+y+')"><rect x="0" y="'+(-h)+'" width="'+w+'" height="'+h+'" rx="3" fill="'+wall+'"/><path d="M-8 '+(-h)+'L'+w/2+' '+(-h-34)+'L'+(w+8)+' '+(-h)+'Z" fill="'+roof+'"/><rect x="'+(w/2-9)+'" y="-30" width="18" height="30" rx="2" fill="#6b4a2e"/><rect class="win" x="10" y="'+(-h+14)+'" width="16" height="16" rx="2"/><rect class="win" x="'+(w-26)+'" y="'+(-h+14)+'" width="16" height="16" rx="2"/>'+(label?'<text x="'+w/2+'" y="'+(-h-39)+'" text-anchor="middle" class="lbl">'+label+'</text>':'')+'</g>'}
+function tree(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><rect x="-4" y="-24" width="8" height="24" fill="#7a5230"/><circle cx="0" cy="-40" r="22" fill="#4f9a55"/><circle cx="-13" cy="-30" r="14" fill="#468c4c"/><circle cx="12" cy="-29" r="15" fill="#5aa860"/><circle cx="-6" cy="-42" r="4" fill="#ffd43b"/><circle cx="9" cy="-34" r="4" fill="#ffd43b"/><circle cx="3" cy="-51" r="4" fill="#ffd43b"/></g>'}
+function lamp(i,on){var x=150+i*41,y=i%2?352:318;return '<g transform="translate('+x+' '+y+')">'+(on?'<circle cx="0" cy="-34" r="20" fill="#ffe27a" opacity=".35"/>':'')+'<rect x="-1.500" y="-30" width="3" height="30" fill="#4a4650"/><circle cx="0" cy="-34" r="6" fill="'+(on?'#ffd43b':'#8d8a96')+'"/></g>'}
+function flower(i){var x=(i*97+40)%920+20,y=455+(i*37)%45;return '<g transform="translate('+x+' '+y+')"><path d="M0 0V-10" stroke="#3b7d42" stroke-width="2"/><circle cx="0" cy="-13" r="5" fill="'+['#ff8fab','#ffd43b','#c98be3','#ffffff'][i%4]+'"/><circle cx="0" cy="-13" r="2" fill="#e8a400"/></g>'}
+function worldSVG(r){var t=T(),g=Math.round(stars()*20/18),s='',i,rain=r.actual==='rainy';
+s+='<defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+(rain?'#5d6f8c':'#4b5fa3')+'"/><stop offset=".55" stop-color="'+(rain?'#a6b1c2':'#f2a07b')+'"/><stop offset="1" stop-color="'+(rain?'#cbd2da':'#ffd9a0')+'"/></linearGradient></defs><rect width="960" height="240" fill="url(#sky)"/>';
+if(!rain)s+='<circle cx="700" cy="120" r="30" fill="#ffe9a8"/>';
+s+='<path d="M0 190Q120 120 260 180T540 165T800 175T960 150V260H0Z" fill="#6f9f79"/><path d="M0 215Q200 170 420 210T960 195V520H0Z" fill="#8cc084"/><path d="M0 335Q240 300 480 335T960 320" fill="none" stroke="#ecd6a6" stroke-width="40"/><path d="M190 325V250M400 325V240M610 330V250M905 325V240M300 325V410M520 335V415M800 325V345" stroke="#ecd6a6" stroke-width="24" fill="none"/>';
+s+=tree(20,250,.9)+house(130,245,92,62,'#f7dcb4','#c4524a','Market')+tree(275,235,1)+house(345,232,110,74,'#f5e6c8','#3f6fa8','School')+tree(500,232,.8)+house(560,240,96,80,'#dfe5ea','#5d6672','Bank')+tree(720,240,1.100)+house(855,225,90,60,'#e9d2b8','#8a5a34','Workshop');
+s+=house(560,425,84,54,'#ffe3e0','#d9738a','Bakery')+'<ellipse cx="850" cy="410" rx="82" ry="34" fill="#6fb7d6"/><ellipse cx="835" cy="402" rx="40" ry="10" fill="#9bd3ea"/>'+tree(235,440,1)+tree(375,450,1.100)+tree(740,455,.9);
+s+='<g transform="translate(22 318)"><rect x="0" y="-34" width="62" height="34" rx="3" fill="#d99a4e"/><path d="M-4 -58H66L60 -42H2Z" fill="#ffd43b"/><path d="M4 -42V-30M58 -42V-30" stroke="#8a5a34" stroke-width="3"/><text x="31" y="-13" text-anchor="middle" class="lbl">My stand</text></g>';
+for(i=0;i<20;i++)s+=lamp(i,i<g);for(i=0;i<g*2;i++)s+=flower(i);
+['mia','lena','olive','max','penny','kofi'].forEach(function(w,i){var p=SPOT[['market','school','bank','pond','park','bakery'][i]];s+=person(WHO[w],'happy',p.x,p.y,1)});
+Object.keys(GAMES).forEach(function(k){var G=GAMES[k],p=SPOT[G.p],x=p.x+46,y=p.y+6;s+='<g class="npc" data-t="#'+k+'" role="button" tabindex="0" aria-label="Game: '+G.n+'"><rect x="'+(x-22)+'" y="'+(y-52)+'" width="44" height="56" fill="transparent"/><rect x="'+(x-2)+'" y="'+(y-16)+'" width="4" height="18" fill="#7a5230"/><rect x="'+(x-18)+'" y="'+(y-48)+'" width="36" height="34" rx="8" fill="#fffdf5" stroke="#0b7a75" stroke-width="2.500"/><text x="'+x+'" y="'+(y-24)+'" text-anchor="middle" style="font-size:20px">'+G.e+'</text></g>'});
+if(stars()>=4)s+='<text x="300" y="120" text-anchor="middle" style="font-size:44px" class="bob">🎈</text>';if(stars()>=8)s+='<text x="455" y="300" text-anchor="middle" style="font-size:40px">⛲</text>';if(stars()>=12)s+='<text x="690" y="440" text-anchor="middle" style="font-size:76px">🎡</text>';if(stars()>=16)s+='<text x="120" y="130" style="font-size:46px">🎆</text><text x="560" y="110" style="font-size:46px">🎆</text><text x="850" y="125" style="font-size:46px">🎆</text>';
+s+='<g id="hero" transform="translate('+t.pos.x+' '+t.pos.y+')">'+person(HEROES[t.hero],'happy')+'</g>';
+if(rain)for(i=0;i<70;i++){var rx=(i*137)%960,ry=(i*71)%500;s+='<path d="M'+rx+' '+ry+'l-4 12" stroke="#dbe8f5" stroke-width="1.500" opacity=".6"/>'}
+return s}
+var VW=360,VH=340;
+function camX(x){return Math.max(0,Math.min(960-VW,x-VW/2))}
+function camY(y){return Math.max(60,Math.min(520-VH,y-VH*0.62))}
+function nextGift(){var g=GIFTS.filter(function(x){return stars()<x[0]})[0];return g?' · '+(g[0]-stars())+' more for '+g[2]:''}
+function drawTown(r){var t=T();
+app().innerHTML=outBar('Lemon Town','Back')+'<div class="world"><svg id="world" viewBox="'+camX(t.pos.x)+' '+camY(t.pos.y)+' '+VW+' '+VH+'" role="group" aria-label="Lemon Town map">'+worldSVG(r)+'</svg></div>'+
+'<p class="note">Tap the ground to walk, or choose a game. ★ Stars <b>'+stars()+'</b> of 18'+nextGift()+'</p>'+
+'<button class="btn wide" id="home">🌙 '+(S.day>=DAYS?'See my final score':'Go to day '+(S.day+1))+'</button>'+
+'<div class="card"><h2>Games in town</h2><div class="gtiles">'+Object.keys(GAMES).map(function(k){var G=GAMES[k];return '<button class="gtile go" data-t="#'+k+'"><span>'+G.e+'</span><b>'+G.n+'</b><small>'+SPOT[G.p].n.replace('the ','').replace(/^./,function(c){return c.toUpperCase()})+'</small><i class="st">'+starTxt(best()[k]||0)+'</i></button>'}).join('')+'</div></div>'+
+'<div class="card"><h2>Choose who you are</h2><div class="heroes">'+HEROES.map(function(h,i){return '<button class="hero'+(i===t.hero?' on':'')+'" data-i="'+i+'" aria-label="'+h.n+' shirt"><svg viewBox="-20 -66 40 70">'+person(h,'happy')+'</svg></button>'}).join('')+'</div></div>';
+function back(){backTo=null;S.phase='quiz';quizEnd(r)}
+setBack(back);on('#out',back);
+var svg=$('#world');
+on('.hero',function(b){t.hero=+b.dataset.i;drawTown(r)});
+on('.go',function(b){$('.world').scrollIntoView({block:'nearest'});visit(b.dataset.t)});
+function visit(k){var gp=SPOT[GAMES[k.slice(1)].p];walk(gp.x+44,gp.y+18,function(){game(k.slice(1),r)})}
+document.querySelectorAll('.npc').forEach(function(e){e.onclick=function(ev){ev.stopPropagation();visit(e.dataset.t)};e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();visit(e.dataset.t)}}});
+svg.onclick=function(ev){var b=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;walk(v.x+(ev.clientX-b.left)/b.width*v.width,v.y+(ev.clientY-b.top)/b.height*v.height)};
+on('#home',nextDay);
+window.scrollTo(0,0);save()}
+var walkId=0;
+function walk(x,y,then){var id=++walkId,t=T(),svg=$('#world'),h=$('#hero');x=Math.max(20,Math.min(940,x));y=Math.max(255,Math.min(500,y));
+if(Math.pow((x-850)/92,2)+Math.pow((y-412)/42,2)<1)y=x<850?365:368;
+var sx=t.pos.x,sy=t.pos.y,d=Math.hypot(x-sx,y-sy),ms=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.min(2200,d*4.5),t0=null;
+function put(k){t.pos.x=sx+(x-sx)*k;t.pos.y=sy+(y-sy)*k;h.setAttribute('transform','translate('+t.pos.x+' '+(t.pos.y-(k<1?Math.abs(Math.sin(k*d/14))*4:0))+')');svg.setAttribute('viewBox',camX(t.pos.x)+' '+camY(t.pos.y)+' '+VW+' '+VH)}
+function step(now){if(id!==walkId||!h.isConnected)return;if(t0===null)t0=now;var k=ms?Math.min(1,(now-t0)/ms):1;put(k);if(k<1)requestAnimationFrame(step);else{save();if(then)setTimeout(function(){if(id===walkId&&h.isConnected)then()},ms?180:0)}}
+requestAnimationFrame(step)}
+
+/* ---------- Lemon Town games: one at every place ---------- */
+var GAMES={
+catch:{n:'Lemon catch',e:'🧺',p:'market',d:'Catch fresh lemons. Shiny WOW boxes feel exciting, but each one costs you 3 lemons!'},
+change:{n:'Quick change',e:'🪙',p:'school',d:'Give each customer the right change. Some will hurry you or be very sure of something. Trust the sums.'},
+tree:{n:'Pick or wait',e:'🌳',p:'bank',d:'Waiting grows more lemons, but a storm may take them all. You win stars for good decisions, not for good luck.'},
+fish:{n:'Fact fishing',e:'🎣',p:'pond',d:'Catch the fish that carry a fact. Let feelings and guesses swim by.'},
+calm:{n:'Calm balloon',e:'🎈',p:'park',d:'Hold to breathe in, let go to breathe out. Keep your balloon on the dotted ring. Calm heads decide better.'},
+basket:{n:'Party basket',e:'🎂',p:'bakery',d:'Get as many smiles as you can without going over your money. Adverts are loud. Smiles are what count.'}};
+var GIFTS=[[4,'🎈','a hot-air balloon'],[8,'⛲','a fountain'],[12,'🎡','a big wheel'],[16,'🎆','fireworks']];
+function best(){var t=T();if(!t.best)t.best={};return t.best}
+function stars(){var b=best(),n=0;for(var k in b)n+=b[k];return n}
+function starTxt(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n)}
+/* every screen in town has the same way out */
+function outBar(title,label){return '<div class="brand out"><b>'+title+'</b><button class="btn ghost sm" id="out">← '+(label||'Town')+'</button></div>'}
+function gameLoop(el,f){var last=null;function step(now){if(!el.isConnected)return;var dt=last===null?0:Math.min(50,now-last);last=now;if(f(dt/1000)!==false)requestAnimationFrame(step)}requestAnimationFrame(step)}
+function game(id,r){var G=GAMES[id];
+app().innerHTML=outBar(G.e+' '+G.n)+'<div class="card"><p>'+G.d+'</p><p class="note">Your best: <b class="st">'+starTxt(best()[id]||0)+'</b></p><div id="gm"><button class="btn wide" id="gs">Play</button></div></div>';
+function leave(){drawTown(r)}
+setBack(leave);on('#out',leave);window.scrollTo(0,0);
+function end(n,msg){n=Math.max(0,Math.min(3,n));var before=stars(),b=best();b[id]=Math.max(b[id]||0,n);save();var now=stars(),gift=GIFTS.filter(function(g){return before<g[0]&&now>=g[0]})[0];
+$('#gm').innerHTML='<div class="endst">'+starTxt(n)+'</div><p>'+msg+'</p>'+(gift?'<p class="good">'+gift[1]+' New in town: '+gift[2]+'!</p>':'')+'<button class="btn wide" id="gb">Back to town</button><button class="btn ghost wide" id="ga">Play again</button>';on('#gb',leave);on('#ga',run)}
+function run(){({catch:gCatch,change:gChange,tree:gTree,fish:gFish,calm:gCalm,basket:gBasket})[id]($('#gm'),end)}
+on('#gs',run)}
+
+function gCatch(box,end){box.innerHTML='<div class="hud"><span>🍋 <b id="sc">0</b></span><span>⏱ <b id="tm">30</b></span></div><svg class="arena" id="ar" viewBox="0 0 320 340" role="img" aria-label="Lemons falling"><rect width="320" height="340" rx="14" fill="#bfe3f2"/><path d="M0 300Q80 285 160 298T320 292V340H0Z" fill="#8cc084"/><g id="it"></g><g id="bk2"><path d="M-34 0H34L26 28H-26Z" fill="#c98d4f" stroke="#8a5a34" stroke-width="3"/><path d="M-30 9H30M-28 18H28" stroke="#8a5a34" stroke-width="2"/></g></svg><div class="pans"><button class="btn ghost" id="lf" aria-label="Left">◀</button><button class="btn ghost" id="rt" aria-label="Right">▶</button></div>';
+var ar=$('#ar'),it=$('#it'),bx=160,sc=0,t=30,next=0,L=[],dir=0;
+function mv(e){var b=ar.getBoundingClientRect();bx=(e.clientX-b.left)/b.width*320}
+ar.onpointerdown=function(e){ar.setPointerCapture(e.pointerId);mv(e)};ar.onpointermove=function(e){if(e.buttons||e.pointerType==='mouse')mv(e)};
+[['#lf',-1],['#rt',1]].forEach(function(p){var b=$(p[0]);b.onpointerdown=function(){dir=p[1]};b.onpointerup=b.onpointerleave=b.onpointercancel=function(){dir=0}});
+gameLoop(ar,function(dt){t-=dt;next-=dt;bx=Math.max(34,Math.min(286,bx+dir*260*dt));
+if(next<=0&&t>2){next=0.62;var k=Math.random(),n=document.createElementNS('http://www.w3.org/2000/svg','text');k=k<0.62?'🍋':k<0.82?'🪨':'🎁';n.textContent=k;n.setAttribute('text-anchor','middle');n.setAttribute('style','font-size:'+(k==='🎁'?34:26)+'px');it.appendChild(n);L.push({k:k,x:rnd(30,290),y:-10,v:rnd(95,135)+(30-t)*1.500,n:n})}
+L=L.filter(function(o){o.y+=o.v*dt;if(o.y>282&&o.y<312&&Math.abs(o.x-bx)<38){sc+=o.k==='🍋'?1:o.k==='🪨'?-1:-3;o.n.remove();$('#sc').textContent=sc;return false}if(o.y>345){o.n.remove();return false}o.n.setAttribute('transform','translate('+o.x+' '+o.y+')');return true});
+$('#bk2').setAttribute('transform','translate('+bx+' 290)');$('#tm').textContent=Math.max(0,Math.ceil(t));
+if(t<=0){end(sc>=16?3:sc>=10?2:sc>=5?1:0,'You kept <b>'+sc+'</b> lemons. The shiniest thing falling was also the one that cost the most.');return false}})}
+
+function gChange(box,end){var i=0,ok=0,rush=['','','“Hurry up! Everyone is waiting!”','“I am sure I gave you €20!”','“Quick, quick, quick!”'];
+function one(){var trick=i===3,price=rnd(3,8),paid=trick?10:pick([10,10,20]),need=paid-price,given=0,c=[];
+box.innerHTML='<div class="hud"><span>Customer <b>'+(i+1)+'</b> of 5</span><span>Right: <b>'+ok+'</b></span></div><p class="say">The bill is <b>€'+price+'</b>. On the table lies a <b>€'+paid+'</b> note.'+(rush[i]?'<br><i>'+rush[i]+'</i>':'')+'</p><p>Change you give: <b class="bigm" id="gv">€0</b></p><div class="coins">'+[10,5,2,1].map(function(v){return '<button class="coin c'+v+'" data-v="'+v+'">€'+v+'</button>'}).join('')+'</div><button class="btn ghost" id="cl">Take back</button><button class="btn" id="gi">Give change</button><div id="gf" role="status"></div>';
+on('.coin',function(b){given+=+b.dataset.v;$('#gv').textContent='€'+given});on('#cl',function(){given=0;$('#gv').textContent='€0'});
+on('#gi',function(){var y=given===need;if(y)ok++;document.querySelectorAll('#gm .coin,#cl,#gi').forEach(function(b){b.disabled=true});
+$('#gf').innerHTML='<p class="'+(y?'good':'bad')+'">'+(y?'Exactly right!':'It should be €'+need+': '+paid+' − '+price+' = '+need+'.')+'</p>'+(trick?'<p class="note">He sounded very sure. But the note on the table was €10. Being sure is a feeling.</p>':rush[i]?'<p class="note">Being hurried is their feeling. Counting takes the time it takes.</p>':'')+'<button class="btn wide" id="nx">'+(i<4?'Next customer':'Finish')+'</button>';
+on('#nx',function(){i++;if(i<5)one();else end(ok===5?3:ok>=4?2:ok>=2?1:0,'<b>'+ok+' of 5</b> customers got the right change.')})})}
+one()}
+
+function gTree(box,end){var V=[3,6,11,15],R=[1,2,3],good=0,all=0,total=0,tr=0,log=[];
+function tree1(){var s=0;function show(){var last=s===3;
+box.innerHTML='<div class="hud"><span>Tree <b>'+(tr+1)+'</b> of 5</span><span>🍋 <b>'+total+'</b></span></div><svg viewBox="0 0 300 150" class="arena" role="img" aria-label="Tree with '+V[s]+' lemons"><rect width="300" height="150" rx="14" fill="#bfe3f2"/><path d="M0 128Q150 110 300 128V150H0Z" fill="#8cc084"/><rect x="141" y="84" width="18" height="48" fill="#7a5230"/><circle cx="150" cy="66" r="'+(34+s*8)+'" fill="#4f9a55"/>'+Array.from({length:V[s]},function(_,i){var a=i*2.4,q=(7+s*2)*Math.sqrt(i);return '<circle cx="'+(150+Math.cos(a)*q)+'" cy="'+(64+Math.sin(a)*q)+'" r="6" fill="#ffd43b" stroke="#e8a400"/>'}).join('')+'</svg><p>Pick now: <b>'+V[s]+' lemons</b> for sure.</p>'+(last?'':'<p>Wait: grows to <b>'+V[s+1]+'</b>, but a storm takes everything if the die shows red.</p><div class="dice">'+[1,2,3,4,5,6].map(function(n){return '<i class="'+(n<=R[s]?'red':'')+'">'+n+'</i>'}).join('')+'</div>')+'<div class="pans"><button class="btn" id="pk">🧺 Pick</button><button class="btn ghost" id="wt" '+(last?'disabled':'')+'>⏳ Wait</button></div><div id="gf" role="status"></div>';
+function judge(wait){if(last)return;var ev=V[s+1]*(6-R[s])/6;all++;if(wait===(ev>V[s]))good++}
+on('#pk',function(){judge(false);total+=V[s];after('<p class="good">You picked '+V[s]+' lemons.</p>')});
+on('#wt',function(){judge(true);var d=rnd(1,6);if(d<=R[s])after('<p class="bad">🎲 '+d+'. Storm! This tree is empty.</p><p class="note">'+(V[s+1]*(6-R[s])/6>V[s]?'Waiting was still a good decision here. The luck was bad.':'This time the danger was bigger than the prize.')+'</p>');else{s++;show();$('#gf').innerHTML='<p class="good">🎲 '+d+'. No storm, the tree grew!</p>'}})}
+function after(m){document.querySelectorAll('#pk,#wt').forEach(function(b){b.disabled=true});$('#gf').innerHTML=m+'<button class="btn wide" id="nx">'+(tr<4?'Next tree':'Finish')+'</button>';on('#nx',function(){tr++;if(tr<5)tree1();else{var q=all?good/all:1;end(q>=.9?3:q>=.7?2:q>=.45?1:0,'You made <b>'+good+' of '+all+'</b> good decisions and took home '+total+' lemons. Waiting pays while few sides are red. With 3 red sides, half of all trees are lost, so picking is wiser.')}})}
+show()}
+tree1()}
+
+var FISH=[['Ice is cold','F'],['5 cups were sold','F'],['It is 19 °C','F'],['Lemons cost €2','F'],['8 − 3 is 5','F'],['Shop opens at 9','F'],['Ben has €4','F'],['Rain is wet','F'],['10 people came','F'],['The jar is empty','F'],['We will surely win','H'],['Red is the best','H'],['Nobody likes me','H'],['It is so unfair','H'],['She must be rich','H'],['This is my lucky day','H'],['He hates my stand','H'],['I can’t lose now','H'],['Everybody wants it','H'],['It will go wrong','H']];
+function gFish(box,end){var q=shuffle(shuffle(FISH.filter(function(f){return f[1]==='F'})).slice(0,7).concat(shuffle(FISH.filter(function(f){return f[1]==='H'})).slice(0,7))),i=0,got=0,bad=0,next=0,L=[],out=0;
+box.innerHTML='<div class="hud"><span>Facts caught <b id="sc">0</b> of 7</span><span>Wrong <b id="wr">0</b></span></div><svg class="arena" id="ar" viewBox="0 0 320 300" role="group" aria-label="Pond with fish"><rect width="320" height="300" rx="14" fill="#5aa9cc"/><path d="M0 40Q40 30 80 40T160 40T240 40T320 40" stroke="#9bd3ea" stroke-width="3" fill="none"/><g id="it"></g></svg><div id="gf" role="status"><p class="note">Tap a fish to catch it.</p></div>';
+var ar=$('#ar'),it=$('#it'),lane=0;
+gameLoop(ar,function(dt){next-=dt;if(next<=0&&i<q.length){next=2.9;(function(f){var g=document.createElementNS('http://www.w3.org/2000/svg','g'),c=['#ffb35c','#f58fa8','#c9a6ea','#ffd43b'][i%4];g.innerHTML='<path d="M76 0L102 -18V18Z" fill="'+c+'"/><ellipse cx="0" cy="0" rx="84" ry="24" fill="'+c+'"/><circle cx="-68" cy="-5" r="3.500" fill="#222"/><text x="4" y="5" text-anchor="middle" style="font-size:14.500px;font-weight:800;fill:#222">'+f[0]+'</text>';g.style.cursor='pointer';var o={g:g,x:425,y:[75,150,225,262,112,187][lane++%3],f:f};
+g.addEventListener('pointerdown',function(){if(o.hit)return;o.hit=1;if(f[1]==='F'){got++;$('#sc').textContent=got;$('#gf').innerHTML='<p class="good">Yes, you can check that.</p>'}else{bad++;$('#wr').textContent=bad;$('#gf').innerHTML='<p class="bad">“'+f[0]+'” is a feeling or a guess.</p>'}g.remove()});
+it.appendChild(g);L.push(o)})(q[i]);i++}
+L=L.filter(function(o){if(o.hit)return false;o.x-=46*dt;if(o.x<-110){o.g.remove();return false}o.g.setAttribute('transform','translate('+o.x+' '+(o.y+Math.sin(o.x/22)*4)+')');return true});
+if(i>=q.length&&!L.length){var n=got-bad;end(n>=6?3:n>=4?2:n>=2?1:0,'You caught <b>'+got+' of 7</b> facts and <b>'+bad+'</b> feelings. Feelings matter, but they are not proof.');return false}})}
+
+function gCalm(box,end){var t=0,T0=32,R=30,hold=false,inb=0;
+box.innerHTML='<div class="hud"><span id="ph">Breathe in</span><span>⏱ <b id="tm">32</b></span></div><svg class="arena hold" id="ar" viewBox="0 0 300 260" role="img" aria-label="Balloon to breathe with"><rect width="300" height="260" rx="14" fill="#cfe8dc"/><circle id="rg" cx="150" cy="130" r="30" fill="none" stroke="#2b6b57" stroke-width="3" stroke-dasharray="7 6"/><circle id="bl" cx="150" cy="130" r="30" fill="#e5484d" opacity=".75"/></svg><button class="btn wide hold" id="hd">Hold to breathe in</button>';
+var ar=$('#ar'),hd=$('#hd');[ar,hd].forEach(function(e){e.onpointerdown=function(ev){ev.preventDefault();hold=true;e.setPointerCapture(ev.pointerId)};e.onpointerup=e.onpointercancel=function(){hold=false};e.oncontextmenu=function(ev){ev.preventDefault()}});
+hd.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();hold=true}};hd.onkeyup=function(){hold=false};
+gameLoop(ar,function(dt){t+=dt;var k=(t%8)/8,up=k<.5,g=30+75*(up?k*2:2-k*2);R=Math.max(24,Math.min(112,R+(hold?1:-1)*21*dt));var ok=Math.abs(R-g)<11;if(ok)inb+=dt;
+$('#rg').setAttribute('r',g);$('#bl').setAttribute('r',R);$('#bl').setAttribute('fill',ok?'#2f8f5b':'#e5484d');$('#ph').textContent=up?'Breathe in… (hold)':'Breathe out… (let go)';$('#tm').textContent=Math.max(0,Math.ceil(T0-t));
+if(t>=T0){var p=Math.round(inb/T0*100);end(p>=75?3:p>=55?2:p>=35?1:0,'You were calm for <b>'+p+'%</b> of the time. Four slow breaths like these help before any big decision.');return false}})}
+
+var TREATS=[['🎂','Cake'],['🍓','Berries'],['🎶','Music'],['🪁','Kite'],['🍕','Pizza'],['🎨','Paints'],['⚽','Ball'],['🍦','Ice cream']];
+function bestJoy(L,m){var b=0;for(var k=0;k<1<<L.length;k++){var c=0,j=0;for(var i=0;i<L.length;i++)if(k>>i&1){c+=L[i].c;j+=L[i].j}if(c<=m&&j>b)b=j}return b}
+function gBasket(box,end){var i=0,pts=0;
+function one(){var m=rnd(10,13),L=shuffle(TREATS).slice(0,5).map(function(t){var c=rnd(2,6);return {e:t[0],n:t[1],c:c,j:Math.max(1,c+rnd(-1,3))}});L.push({e:'🌟',n:'SUPER GLITTER BOX',c:rnd(7,9),j:rnd(4,6),ad:1});L=shuffle(L);var on1=L.map(function(){return false}),bst=bestJoy(L,m);
+box.innerHTML='<div class="hud"><span>Party <b>'+(i+1)+'</b> of 3</span><span>Money: <b>€'+m+'</b></span></div><div class="treats">'+L.map(function(x,k){return '<button class="treat'+(x.ad?' ad':'')+'" data-k="'+k+'" aria-pressed="false"><span>'+x.e+'</span><b>'+x.n+'</b><small>€'+x.c+' · 😊 '+x.j+'</small>'+(x.ad?'<em>Everybody wants it!</em>':'')+'</button>'}).join('')+'</div><p id="sm"></p><button class="btn wide" id="ck">Have the party</button><div id="gf" role="status"></div>';
+function sum(){var c=0,j=0;L.forEach(function(x,k){if(on1[k]){c+=x.c;j+=x.j}});$('#sm').innerHTML='Spent <b class="'+(c>m?'bad':'')+'">€'+c+'</b> of €'+m+' · Smiles <b>'+j+'</b>';$('#ck').disabled=c>m||!c;return j}
+on('.treat',function(b){var k=+b.dataset.k;on1[k]=!on1[k];b.setAttribute('aria-pressed',on1[k]);sum()});sum();
+on('#ck',function(){var j=sum(),q=j/bst;pts+=q>=.99?1:q>=.85?.7:q>=.65?.3:0;document.querySelectorAll('.treat,#ck').forEach(function(b){b.disabled=true});
+$('#gf').innerHTML='<p class="'+(q>=.85?'good':'bad')+'">'+j+' smiles. The best basket had '+bst+'.</p><button class="btn wide" id="nx">'+(i<2?'Next party':'Finish')+'</button>';
+on('#nx',function(){i++;if(i<3)one();else end(pts>=2.6?3:pts>=1.7?2:pts>=.7?1:0,'Trick: compare smiles for each euro. The loudest box is rarely the best one.')})})}
+one()}
+
+/* phone back button or back swipe goes one step back inside the game */
+var backTo=null;
+function setBack(f){backTo=f;try{if(!history.state||!history.state.lemon)history.pushState({lemon:1},'')}catch(x){}}
+window.addEventListener('popstate',function(){var f=backTo;if(f){backTo=null;f()}});
+/* ---------- shared question helpers ---------- */
+function stepper(id){return '<div class="num"><button class="btn ghost" data-st="-5">−5</button><button class="btn ghost" data-st="-1">−1</button><input id="'+id+'" type="number" inputmode="numeric" value="0" aria-label="Your answer"><button class="btn ghost" data-st="1">+1</button><button class="btn ghost" data-st="5">+5</button></div>'}
+function bindStepper(root){var inp=root.querySelector('input[type=number]');if(inp){inp.enterKeyHint='done';inp.onfocus=function(){inp.select()};inp.onkeydown=function(k){if(k.key==='Enter'){k.preventDefault();inp.blur();var btn=root.querySelector('#qcheck,#cpc');if(btn&&!btn.disabled)btn.click()}}}
+root.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){var i=b.parentNode.querySelector('input');i.value=(+i.value||0)+ +b.dataset.st}})}
+/* ---------- pop-up check-ins ---------- */
+function demo(l,min,max,v,f){return {l:l,min:min,max:max,v:v,f:f}}
+function N(q,ans,hint,why,sel,d){return {q:q,ans:ans,hint:hint,why:why,sel:sel,demo:d}}
+function C(q,ans,wrong,hint,why,d){return {q:q,ans:ans,w:wrong,hint:hint,why:why,demo:d}}
+var CPS={
+books:{t:'Cash and stock',gen:function(a){var cash=a?rnd(20,60):S.cash,n=a?rnd(3,8):Math.max(1,Math.min(5,Math.floor(cash/3))),c=a?rnd(2,4):ecpc(n);if(n*c>cash)cash=n*c+rnd(2,9);return N('You have '+money(cash)+'. You make '+n+' cups at '+money(c)+' each. How much cash is left before you sell any?',cash-n*c,'First find what the cups cost, then take that away.',n+' × '+c+' = '+n*c+', and '+cash+' − '+n*c+' = '+(cash-n*c)+'.','#app [data-cp=books] p',demo('Cups made',0,10,2,function(v){return v+' cups cost '+money(v*c)+'. Cash left: '+money(cash-v*c)}))}},
+plan:{t:'Profit per cup',gen:function(a){var c=a?rnd(2,4):ecpc(S.cups),p=a?c+rnd(2,6):Math.max(S.price,c+1);return N('A cup costs you '+money(c)+' and you sell it for '+money(p)+'. What is your profit on one cup?',p-c,'Profit is what is left after paying the cost.',p+' − '+c+' = '+(p-c)+'.','#plan',demo('Price',1,12,c,function(v){return 'Price '+money(v)+' − cost '+money(c)+' = '+money(v-c)+' per cup'}))}},
+jar:{t:'Interest',gen:function(a){var b=a?20*rnd(1,6):Math.max(40,S.jar.bal);return N('The piggy bank pays 5% each day, in whole euros. 5% means €5 for every €100. With '+money(b)+' saved, how many euros do you get tonight?',Math.floor(b*0.05),'You get €1 for every €20 saved.',b+' ÷ 20 gives '+Math.floor(b*0.05)+' (rounded down).','',demo('Saved',0,200,20,function(v){return money(v)+' saved earns '+money(Math.floor(v*0.05))+' tonight'}))}},
+loan:{t:'Cost of borrowing',gen:function(a){var l=a?pick(LOANS):LOANS[0],d=rnd(3,8);return N('You borrow '+money(l.amt)+' and pay '+money(l.fee)+' a day for '+d+' days, then pay it back. How much do you pay altogether?',l.amt+l.fee*d,'Add the fees to the money you borrowed.',l.amt+' + '+d+' × '+l.fee+' = '+(l.amt+l.fee*d)+'.','',demo('Days',0,10,1,function(v){return 'Total paid: '+money(l.amt+l.fee*v)}))}},
+'ev-ticket':{t:'Chance',gen:function(a){var n=a?pick([10,20,30]):10,cost=n*5,win=n/10*30;return N('You buy '+n+' tickets at €5. Usually 1 in 10 wins €30. About how many euros do you LOSE overall?',cost-win,'Work out what you pay, then what you usually win back.','Pay '+cost+', win about '+win+': you lose '+(cost-win)+'.','',demo('Tickets',0,50,10,function(v){return 'Pay '+money(v*5)+', usually win back '+money(v*3)}))}},
+'ev-fair':{t:'Is it worth it?',gen:function(a){var c=a?rnd(8,20):20,m=a?rnd(2,5):4;return N('Normally '+c+' customers come. The fair doubles that. You earn €'+m+' on each cup, and the stall costs €15. How much EXTRA profit does the fair bring?',c*m-15,'How many extra customers? Times the profit, take away the fee.',c+' extra × '+m+' − 15 = '+(c*m-15)+'.','',demo('Usual customers',0,30,10,function(v){return 'Extra profit: '+money(v*m-15)}))}},
+'ev-flash':{t:'Coupons',gen:function(a){var n=a?rnd(5,25):20;return N('The coupon costs €6 and saves €2 on every cup. You make '+n+' cups. How many euros do you save after paying for the coupon?',2*n-6,'Saving per cup times cups, then take away 6.',n+' × 2 − 6 = '+(2*n-6)+'.','',demo('Cups',3,40,5,function(v){return 'You save '+money(2*v-6)}))}},
+'ev-frost':{t:'Backup plans',gen:function(a){var f=a?pick([8,12,15]):10;return N('A backup farmer costs €'+f+' and saves €1 on every cup. How many cups must you make just to earn that €'+f+' back?',f,'Each cup gives back €1.',f+' cups × €1 = €'+f+'. Make more than that and the backup pays off.','',demo('Cups',0,40,5,function(v){return 'Saving '+money(v)+' minus fee '+money(f)+' = '+money(v-f)}))}},
+'ev-late':{t:'Supply limits',gen:function(a){var d=a?rnd(33,45):40,m=a?rnd(2,5):3;return N('Without the courier you can make only 25 cups. '+d+' customers would buy, earning €'+m+' each. The courier costs €12. How much extra profit does it bring?',(d-25)*m-12,'How many customers would you miss? Times the profit, take away 12.',(d-25)+' × '+m+' − 12 = '+((d-25)*m-12)+'.','',demo('Customers',25,60,30,function(v){return 'Extra profit with courier: '+money((v-25)*m-12)}))}},
+ledger:{t:'Profit or loss',gen:function(a){var r=S.last,rev=a?rnd(40,90):r.rev,cost=a?rnd(10,35):Math.min(r.cost,r.rev);return N('Sales brought in '+money(rev)+' and the cups cost '+money(cost)+'. What is left after paying for the cups?',rev-cost,'Money in minus money out.',rev+' − '+cost+' = '+(rev-cost)+'.',a?'':'#app [data-cp=ledger] .math',demo('Sales',0,100,20,function(v){return money(v)+' − '+money(cost)+' = '+money(v-cost)}))}},
+luck:{t:'Luck',gen:function(a){var names=['Mia','Ben','Ada'],n=names[Math.min(a,2)];return C(n+' planned well for a sunny day, but it rained and '+n+' lost money. What is true?','The plan could be good and the luck bad',[n+' made a silly choice for sure','Weather never matters'],'Think about what '+n+' knew in the morning.','We judge choices by what was known then. Luck is separate.',demo('Rainy days out of 10',0,10,1,function(v){return 'A sunny plan goes wrong about '+v+' times in 10 here.'}))}},
+waste:{t:'Waste',gen:function(a){var n=a?rnd(3,12):(S.last.wasted||rnd(3,8)),c=a?rnd(2,4):S.last.cpc;return N('You throw away '+n+' cups that cost '+money(c)+' each. How much money is wasted?',n*c,'Every cup thrown away cost you money.',n+' × '+c+' = '+n*c+'.','',demo('Cups thrown away',0,20,3,function(v){return 'Wasted: '+money(v*c)}))}},
+pricelab:{t:'Price and demand',gen:function(a){var x=rnd(8,9);return C(a?'At €4, '+(x*3)+' people buy. At €8, what will most likely happen?':'What usually happens to the number of buyers when the price goes up?','Fewer people buy',['More people buy','Nothing changes'],'Think about what you would do at a shop.','Higher price, fewer buyers. The best price balances both.',demo('Price',1,12,4,function(v){var d=Math.round(22*Math.max(0,2-v/7));return 'Sunny day: about '+d+' buyers, profit '+money(d*(v-3))}))}},
+lab:{t:'Innovation',gen:function(a){var c=a?pick([20,40,60]):40,g=a?rnd(1,2):1;return N('You usually get '+c+' customers. Rivals are '+g+' invention(s) ahead, and each one takes away 15 out of every 100. How many customers do you lose?',c*g*15/100,'15 out of 100 is the same as 3 out of every 20.',c+' ÷ 20 × 3 × '+g+' = '+c*g*15/100+'.','',demo('Inventions behind',0,3,1,function(v){return 'You keep '+(c-c*v*15/100)+' of '+c+' customers'}))}}};
+var cpOpenNow=null,cpQ=[],cpShown=0,cpObs=null,cpTimers=[],scrolled=false;
+function cpReset(){if(cpObs)cpObs.disconnect();cpObs=null;cpTimers.forEach(clearTimeout);cpTimers=[];cpQ=[];cpShown=0;scrolled=false;closeCP()}
+function clearHL(){document.querySelectorAll('.hl').forEach(function(e){e.classList.remove('hl')})}
+function closeCP(){var s=document.getElementById('cpsheet');if(s)s.remove();clearHL();document.body.classList.remove('cpopen');cpOpenNow=null}
+function cpWanted(id){var h=S.cp[id];if(!CPS[id])return false;if(S.cpDay[id]===S.day)return false;return !h||(h.state!=='first'&&h.state!=='later'&&h.n<2)}
+function armCP(){if(!window.IntersectionObserver)return;var t0=Date.now();cpObs=new IntersectionObserver(function(es){es.forEach(function(en){var card=en.target.parentNode.closest('[data-cp]')||en.target.closest('[data-cp]');if(!card)return;var id=card.dataset.cp;if(!en.isIntersecting){clearTimeout(en.target._t);return}
+en.target._t=setTimeout(function(){if(cpShown<3&&cpWanted(id)&&cpQ.indexOf(id)<0){cpQ.push(id);cpNext()}},scrolled?700:4000);cpTimers.push(en.target._t)})},{rootMargin:'-12% 0px -50% 0px'});
+document.querySelectorAll('#app [data-cp]').forEach(function(c){var h=c.querySelector('h2,h3');if(h)cpObs.observe(h)})}
+function cpNext(){if(cpOpenNow||!cpQ.length||cpShown>=3)return;var id=cpQ.shift();if(cpWanted(id)){cpShown++;cpShow(id,0)}}
+function cpRecord(id,state){var h=S.cp[id]||{n:0};h.n++;h.state=state;S.cp[id]=h;S.cpDay[id]=S.day}
+function cpShow(id,attempt){closeCP();var c=CPS[id],q=c.gen(attempt),num=!q.w,el=document.createElement('div');el.id='cpsheet';el.className='cpsheet';cpOpenNow={id:id,done:false};
+el.innerHTML='<div class="cpin" role="dialog" aria-label="Quick check"><div class="cptop"><span class="pill">Quick check · '+c.t+'</span><button class="btn ghost sm" id="cpx">Not now</button></div>'+(attempt===2&&q.demo?'<div class="card"><b>Let’s play with it first</b><label class="ctl">'+q.demo.l+': <span id="dv"></span><input type="range" id="dr" min="'+q.demo.min+'" max="'+q.demo.max+'" value="'+q.demo.v+'"></label><p id="dout"></p></div>':'')+'<p><b>'+q.q+'</b></p><div id="cpa">'+(num?stepper('cpv')+'<button class="btn" id="cpc">Check</button>':shuffle([q.ans].concat(q.w)).map(function(o){return '<button class="btn ghost wide" data-ok="'+(o===q.ans?1:0)+'">'+o+'</button>'}).join(''))+'</div><div id="cpf" role="status"></div></div>';
+document.body.appendChild(el);document.body.classList.add('cpopen');
+if(q.sel&&!attempt){var t=$(q.sel);if(t){t.classList.add('hl')}}
+var dr=el.querySelector('#dr');if(dr){var up=function(){el.querySelector('#dv').textContent=dr.value;el.querySelector('#dout').textContent=q.demo.f(+dr.value)};dr.oninput=up;up()}
+el.querySelector('#cpx').onclick=function(){cpSkip()};bindStepper(el);
+function answer(ok){var f=el.querySelector('#cpf');el.querySelectorAll('#cpa button').forEach(function(b){b.disabled=true});
+if(ok){cpRecord(id,attempt?'later':'first');cpOpenNow.done=true;f.innerHTML='<p class="good">Yes! '+q.why+'</p><button class="btn" id="cpk">Keep going</button>'}
+else if(attempt<2){f.innerHTML='<p class="bad">Not quite. Hint: '+q.hint+'</p><button class="btn" id="cpk">'+(attempt?'Let’s play with it first':'Try a new one')+'</button>'}
+else{cpRecord(id,'missed');cpOpenNow.done=true;f.innerHTML='<p class="bad">Here is how: '+q.why+'</p><button class="btn" id="cpk">Got it</button>'}
+el.querySelector('#cpk').onclick=function(){if(ok||attempt>=2){closeCP();cpNext()}else cpShow(id,attempt+1)};el.querySelector('.cpin').scrollTop=9999}
+if(num)el.querySelector('#cpc').onclick=function(){answer(+el.querySelector('#cpv').value===q.ans)};
+else el.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=function(){answer(b.dataset.ok==='1')}})}
+function cpSkip(){if(!cpOpenNow)return;if(!cpOpenNow.done)cpRecord(cpOpenNow.id,'skipped');closeCP();cpNext()}
+window.addEventListener('scroll',function(){scrolled=true},{passive:true});
+window.addEventListener('keydown',function(e){if(e.key==='Escape')cpSkip()});
+
+if(window.visualViewport){var lift=function(){var s=document.getElementById('cpsheet'),v=window.visualViewport;if(s)s.style.bottom=Math.max(0,window.innerHeight-v.height-v.offsetTop)+'px'};window.visualViewport.addEventListener('resize',lift);window.visualViewport.addEventListener('scroll',lift)}
+function boot(data){if(data&&data.S&&data.S.think){S=data.S;if(S.phase==='final')final();else if(S.phase==='town'||S.phase==='quiz')quiz(S.last);else if(S.phase==='result')result(S.last);else morning()}else intro()}
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(function(){return {S:S}});
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||null);
+</script>
+</body></html>

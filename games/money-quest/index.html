@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money Quest</title>
+<meta name="claude:search" content="A two-player money game for kids on one screen, inspired by ideas in The Psychology of Money. Players sail through five island levels and a finale, open surprise envelopes, use power cards, answer quizzes and collect Wisdom Stars.">
+<style>
+:root{--sea:#d7eef4;--ink:#17344a;--card:#fffdf7;--sand:#f3e3bd;--a:#c8502f;--b:#1f7a6b;--gold:#e9ab17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:14px}
+h1{margin:4px 0;font-size:1.7rem}h2{margin:0 0 6px;font-size:1.25rem}h3{margin:0 0 6px}
+p{margin:6px 0}
+.box{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 0 #0000001a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.two>.box{margin:0;border-top:8px solid var(--a);min-width:0}.two>.box+.box{border-top-color:var(--b)}
+button{font:inherit;color:inherit;background:var(--sand);border:2px solid transparent;border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left}
+button:disabled{opacity:.4;cursor:default}
+button.on{border-color:var(--ink);background:#ffe9a8}
+button.go{display:block;width:100%;background:var(--ink);color:#fff;text-align:center;font-weight:700;margin:12px 0}
+.opt{display:block;width:100%;margin:6px 0}.opt small{display:block;opacity:.75}
+.chip{display:inline-block;background:var(--sand);border-radius:99px;padding:2px 10px;margin:2px;font-size:.9rem}
+.bar{height:14px;background:#fff;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+input{font:inherit;width:100%;padding:8px;border-radius:10px;border:2px solid var(--sand)}
+.env{font-size:1.2rem;font-weight:700;text-align:center;background:#fff;border:3px dashed var(--ink)}
+.big{font-size:1.6rem;font-weight:800}
+details{opacity:.85}summary{cursor:pointer}
+</style></head><body><main id="app">Loading…</main>
+<script src="engine.js"></script>
+<script>
+(function(){
+var KEY="moneyquest-v1",L=MQ.LEVELS,app=document.getElementById("app"),S=null,view="map",confirmReset=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){if(d&&d.S){S=d.S;view=d.view}else{try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){S=s;view=s.cur?"play":"map"}}catch(e){}}render()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function btn(label,act,cls,dis){return '<button class="'+(cls||"")+'" data-a="'+act+'"'+(dis?" disabled":"")+">"+label+"</button>"}
+function team(){var t=S.stars[0]+S.stars[1];return '<div class="box"><b>Team Treasure: '+t+' / 60 ★</b><div class="bar"><i style="width:'+Math.min(100,t/60*100)+'%"></i></div></div>'}
+function panels(f){return '<div class="two">'+[0,1].map(function(p){return '<section class="box"><h3>'+esc(S.names[p])+"</h3>"+f(p)+"</section>"}).join("")+"</div>"}
+function map(){var h="<h1>🧭 Money Quest</h1>"+team();
+ h+='<div class="box"><h2>The islands</h2>'+L.map(function(l,i){var d=S.done[i],open=i===0||S.done[i-1];return btn((d?"✅ ":open?"⛵ ":"🔒 ")+(i<5?(i+1)+". ":"Finale. ")+l.name+"<small>"+l.idea+"</small>","level:"+i,"opt",!open)}).join("")+"</div>";
+ h+=panels(function(p){return '<p class="big">'+S.qp[p]+' Quest Points</p><p>'+S.stars[p]+' Wisdom Stars</p><p>Passport: '+(L.map(function(l,i){return S.done[i]?'<span class="chip">🔖 '+l.name+"</span>":""}).join("")||"no stamps yet")+"</p><p>Trophies: "+(S.badges[p].map(function(b){return '<span class="chip">🏆 '+b+"</span>"}).join("")||"none yet")+"</p><p>Power cards: "+(S.cards[p].map(function(c){return '<span class="chip">'+MQ.CARDS[c].n+"</span>"}).join("")||"none")+"</p>"});
+ if(S.done[5])h+=chest();
+ h+='<p style="text-align:center">'+btn(confirmReset?"Tap again to erase everything":"Start a new quest","reset")+"</p>";return h}
+function chest(){var t=S.stars[0]+S.stars[1];return '<div class="box env">'+(t>=60?"🎁 The Golden Chest opens! You did it together. Pick your family prize.":"🔒 The Golden Chest needs "+(60-t)+" more stars. Replay any island to earn them.")+"</div>"}
+function head(){var c=S.cur,l=L[c.i];return "<h2>"+l.name+"</h2>"+btn("← Islands","map")}
+function banker(){return '<details class="box"><summary>For the Banker (parent)</summary><p>'+L[S.cur.i].banker+"</p></details>"}
+function purse(c,k){var h='<p class="big">🪙 '+k.coins+"</p>";if(c.i===2||c.i===5)h+="<p>🌱 Garden: "+k.garden+"</p>";if(c.i===4)h+="<p>💎 Gems: "+k.gems+" · plan: sell at "+k.setup+"+</p>";if(c.i===0)h+="<p>Enough line: "+k.setup+(k.hit?" ✔":"")+"</p>";return h}
+function play(){var c=S.cur,l=L[c.i],h=head();
+ if(c.phase==="setup"){h+='<div class="box"><p>'+l.story+"</p></div>"+panels(function(p){return "<p><b>"+l.setup.q+"</b></p>"+l.setup.opts.map(function(o){return btn(o[1],"setup:"+p+":"+o[0],"opt"+(c.k[p].setup===o[0]?" on":""))}).join("")});
+  h+=btn("Set sail","begin","go",!(c.k[0].setup&&c.k[1].setup));return h+banker()}
+ if(c.phase==="choose"){h+="<p><b>Round "+(c.round+1)+" of "+l.rounds+"</b></p>";if(c.round===0)h+='<div class="box">'+l.story+"</div>";if(c.i===4)h+='<div class="box env">💎 Price now: '+l.price(c)+"<br><small>"+c.deck[c.round].t+"</small></div>";
+  h+=panels(function(p){var k=c.k[p],x=purse(c,k);if(k.peek)x+='<p class="chip">👀 '+(c.i===4?(c.round<6?"Next price: "+MQ.PATHS[c.path][c.round+1]:"This is the last round"):"Envelope: "+c.deck[c.round].t)+"</p>";if(k.shield)x+='<p class="chip">🛡 Shield is up</p>';
+    x+=l.choices(c,k).map(function(o){return btn(o[1]+"<small>"+o[2]+"</small>","pick:"+p+":"+o[0],"opt"+(k.pick===o[0]?" on":""),o[3])}).join("");
+    var seen={};x+=S.cards[p].filter(function(id){var f=!seen[id];seen[id]=1;return f}).map(function(id){return btn("✨ "+MQ.CARDS[id].n+"<small>"+MQ.CARDS[id].d+"</small>","card:"+p+":"+id,"opt",(id==="shield"&&(k.shield||c.i===4))||(id==="peek"&&k.peek))}).join("");return x});
+  h+=btn(c.i===4?"Lock in":"✉️ Open the surprise envelope","open","go",!(c.k[0].pick&&c.k[1].pick));return h+banker()}
+ if(c.phase==="reveal"){h+='<div class="box env">✉️ '+c.deck[c.round].t+"</div>"+panels(function(p){return purse(c,c.k[p])+"<p>"+c.k[p].log+"</p>"});return h+btn(c.round+1<l.rounds?"Next round":"Quiz time","next","go")+banker()}
+ if(c.phase==="quiz"){h+="<p><b>Quiz: one star for each right answer</b></p>"+panels(function(p){var z=c.quiz,n=z.q[p];if(n>=3)return '<p class="big">'+z.right[p]+" of 3 ★</p><p>Waiting for the other player.</p>";var q=l.quiz[n],r=z.order[p][n],x="<p><b>"+q[0]+"</b></p>",got=z.picked[p];
+   for(var j=0;j<3;j++){var o=(j+r)%3;x+=btn(q[1][o]+(got!==null&&o===q[2]?" ✔":got===o?" ✘":""),"ans:"+p+":"+o,"opt"+(got===o?" on":""),got!==null&&o!==q[2]&&got!==o)}
+   if(got!==null)x+=btn("Next question","adv:"+p,"go");return x});return h+banker()}
+ var d=S.done[c.i];h+='<div class="box env">'+(d.win<0?"🤝 A tie! You share the Golden Compass.":"🧭 "+esc(S.names[d.win])+" wins the Golden Compass!")+"</div>";
+ h+=panels(function(p){var x=d.res[p],o='<p class="big">'+x.qp+" Quest Points</p><p>Wealth: "+x.wealth+" (+"+x.rank+" points)</p>"+(x.note?"<p>"+x.note+"</p>":"")+x.lines.map(function(s){return "<div>"+(s[0]?"★".repeat(s[0]):"☆")+" "+s[1]+"</div>"}).join("")+"<div>Quiz: "+x.quiz+" ★</div>"+(x.badge?"<p class=chip>🏆 "+x.badge+"</p>":"");
+   if(c.picks[p])o+="<p><b>Pick "+c.picks[p]+" power card"+(c.picks[p]>1?"s":"")+"</b></p>"+Object.keys(MQ.CARDS).map(function(id){return btn(MQ.CARDS[id].n+"<small>"+MQ.CARDS[id].d+"</small>","take:"+p+":"+id,"opt")}).join("");return o});
+ if(c.i===5)h+=chest();return h+team()+btn("Back to the islands","done","go",c.picks[0]+c.picks[1]>0)+banker()}
+function intro(){return '<h1>🧭 Money Quest</h1><div class="box"><p>Two sailors, five islands and a finale. Collect <b>Wisdom Stars</b> for good thinking. A grown-up is the <b>Banker</b>.</p><p><label>Player 1<input id="n0" maxlength="14" value="Player 1"></label></p><p><label>Player 2<input id="n1" maxlength="14" value="Player 2"></label></p>'+btn("Start the quest","new","go")+"</div>"}
+var last="";
+function render(){app.innerHTML=!S?intro():(view==="play"&&S.cur?play():map());var key=view+(S&&S.cur?S.cur.i+S.cur.phase+S.cur.round:"");if(key!==last)scrollTo(0,0);last=key}
+app.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;var a=b.dataset.a.split(":"),c=S&&S.cur;
+ if(a[0]!=="reset")confirmReset=false;
+ switch(a[0]){
+ case "new":S=MQ.newGame([0,1].map(function(i){return document.getElementById("n"+i).value.trim()||"Player "+(i+1)}));view="map";break;
+ case "level":if(!c||c.i!==+a[1]||c.phase==="result")MQ.startLevel(S,+a[1],Math.random);view="play";break;
+ case "map":view="map";break;
+ case "done":S.cur=null;view="map";break;
+ case "setup":c.k[+a[1]].setup=a[2];break;
+ case "begin":MQ.nextRound(S);break;
+ case "pick":c.k[+a[1]].pick=a[2];break;
+ case "card":MQ.useCard(S,+a[1],a[2]);break;
+ case "open":MQ.open(S,Math.random);break;
+ case "next":MQ.nextRound(S);break;
+ case "ans":MQ.answer(S,+a[1],+a[2]);break;
+ case "adv":MQ.advance(S,+a[1]);break;
+ case "take":MQ.takeCard(S,+a[1],a[2]);break;
+ case "reset":if(!confirmReset){confirmReset=true}else{confirmReset=false;S=null;try{localStorage.removeItem(KEY)}catch(x){}}break}
+ if(S)save();render()});
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return {S:S,view:view}});
+if(hot&&hot.ready)hot.ready(load);else load((hot&&hot.data)||{});
+})();
+</script></body></html>
