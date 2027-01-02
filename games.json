@@ -1,0 +1,33 @@
+{
+  "title": "Game Street",
+  "repo": "patelvishal81/Lemonade",
+  "games": [
+    {
+      "id": "lemonade",
+      "name": "Lemonade Stand",
+      "blurb": "Run a stand for ten days and beat your rivals.",
+      "players": "1 player",
+      "color": "#f5b800",
+      "art": "games/lemonade/art.svg",
+      "play": "games/lemonade/index.html"
+    },
+    {
+      "id": "money-quest",
+      "name": "Money Quest",
+      "blurb": "Sail the islands and fill the treasure chest together.",
+      "players": "2 players and a grown-up",
+      "color": "#1f8a78",
+      "art": "games/money-quest/art.svg",
+      "play": "games/money-quest/index.html"
+    },
+    {
+      "id": "piggy-town",
+      "name": "Piggy Town",
+      "blurb": "Feed the piggy bank and choose what happens next.",
+      "players": "1 or 2 players, ages 3 and up",
+      "color": "#e8557a",
+      "art": "games/piggy-town/art.svg",
+      "play": "games/piggy-town/index.html"
+    }
+  ]
+}
